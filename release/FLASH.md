@@ -1,93 +1,93 @@
 # RectaBot v1.0 — Firmware Flash Procedure
 
-**Kako flash-ovati grblHAL firmware na RP2350B preko USB-C BOOTSEL mod.**
+**How to flash the grblHAL firmware to the RP2350B via USB-C BOOTSEL mode.**
 
-Procena: **5-10 min**.
-
----
-
-## 📦 Šta ti treba
-
-- ✅ RectaBot v1.0 PCB (sa zalemljenim TH komponentama)
-- ✅ USB-C kabl (data, ne samo charging!)
-- ✅ Windows PC sa Explorer-om
-- ✅ `grblHAL_RectaBot_v1.0.uf2` fajl (vidi [BUILD.md](BUILD.md))
+Estimated: **5-10 min**.
 
 ---
 
-## 🔌 Korak 1: Power-On (24V)
+## 📦 What you need
 
-**OBAVEZNO uradi [First_Power_On_Procedure.md](../../Docs/First_Power_On_Procedure.md) PRVI PUT.**
-
-Posle uspešnog power-on-a, ostavi 24V napajanje uključeno.
+- ✅ RectaBot v1.0 PCB (with TH components soldered)
+- ✅ USB-C cable (data, not just charging!)
+- ✅ Windows PC with Explorer
+- ✅ `grblHAL_RectaBot_v1.0.uf2` file (see [BUILD.md](BUILD.md))
 
 ---
 
-## 🎯 Korak 2: BOOTSEL mod
+## 🔌 Step 1: Power-On (24V)
 
-RP2350 ima posebnu proceduru za ulazak u USB Mass Storage mode:
+**REQUIRED — perform [First_Power_On_Procedure.md](../../Docs/First_Power_On_Procedure.md) the FIRST TIME.**
 
-### Procedura:
+After a successful power-on, leave the 24V supply on.
 
-1. **Pritisni i drži BOOT taster** (oznaka B na PCB-u)
-2. **Pritisni i otpusti RESET taster** (oznaka R na PCB-u)
-3. **Sačekaj ~1 sekundu**
-4. **Otpusti BOOT taster**
+---
 
-### Šta očekivati:
+## 🎯 Step 2: BOOTSEL mode
 
-Windows će napraviti **"USB connected"** zvuk i otvoriti **novi drive**:
+The RP2350 has a specific procedure to enter USB Mass Storage mode:
+
+### Procedure:
+
+1. **Press and hold the BOOT button** (marked B on the PCB)
+2. **Press and release the RESET button** (marked R on the PCB)
+3. **Wait ~1 second**
+4. **Release the BOOT button**
+
+### What to expect:
+
+Windows plays a **"USB connected"** sound and opens a **new drive**:
 
 ```
-RPI-RP2 (E:)  ← drive letter može biti različit
+RPI-RP2 (E:)  ← drive letter may differ
 ```
 
-**Sadržaj drive-a:**
+**Drive contents:**
 - `INDEX.HTM` (Raspberry Pi info page)
 - `INFO_UF2.TXT` (chip info)
 
-### Ako BOOTSEL ne radi:
+### If BOOTSEL doesn't work:
 
-| Problem | Verovatan uzrok | Rešenje |
+| Problem | Likely cause | Solution |
 |---|---|---|
-| Drive se ne pojavljuje | USB kabl je samo charging | Probaj drugi USB-C kabl (data) |
-| Drive ne pojavljuje | BOOT/RESET tasteri loše lemljeni | Multimeter continuity test |
-| Drive nastaje pa odmah nestane | Firmware nije pravilan | Verifikuj `.uf2` fajl |
-| "Unknown USB Device" | RP2350 nije u BOOTSEL mode | Ponovi proceduru, čvršće držite BOOT |
+| Drive doesn't appear | USB cable is charging-only | Try a different USB-C (data) cable |
+| Drive doesn't appear | BOOT/RESET buttons poorly soldered | Continuity test with multimeter |
+| Drive appears then disappears | Firmware is invalid | Verify the `.uf2` file |
+| "Unknown USB Device" | RP2350 not in BOOTSEL mode | Repeat procedure, hold BOOT more firmly |
 
 ---
 
-## 💾 Korak 3: Flash firmware
+## 💾 Step 3: Flash firmware
 
-### Procedura:
+### Procedure:
 
-1. Otvori **File Explorer**
-2. Pronađi `grblHAL_RectaBot_v1.0.uf2` (verovatno u `Firmware/release/`)
-3. **Drag-and-drop** fajl u `RPI-RP2` drive
+1. Open **File Explorer**
+2. Find `grblHAL_RectaBot_v1.0.uf2` (likely in `Firmware/release/`)
+3. **Drag-and-drop** the file into the `RPI-RP2` drive
 
-### Šta očekivati:
+### What to expect:
 
-1. Copy progress bar (1-2 sekunde)
-2. **Drive `RPI-RP2` nestaje** automatski
-3. RP2350B se **reboot-uje sa novim firmware-om**
-4. Novi USB device se pojavi: **"USB Serial Device (COMx)"**
+1. Copy progress bar (1-2 seconds)
+2. The `RPI-RP2` **drive disappears** automatically
+3. The RP2350B **reboots with the new firmware**
+4. A new USB device appears: **"USB Serial Device (COMx)"**
 
 ---
 
-## 🔍 Korak 4: Verifikuj firmware
+## 🔍 Step 4: Verify firmware
 
-### Otvori Serial Monitor
+### Open a Serial Monitor
 
-Opcije:
-- **PuTTY** (jednostavno) — https://putty.org/
-- **Arduino IDE Serial Monitor** (ako imaš Arduino)
+Options:
+- **PuTTY** (simple) — https://putty.org/
+- **Arduino IDE Serial Monitor** (if you have Arduino)
 - **VS Code Serial Monitor extension**
 
-### Konfiguracija:
+### Configuration:
 
-| Parameter | Vrednost |
+| Parameter | Value |
 |---|---|
-| **Port** | COMx (videćeš u Device Manager) |
+| **Port** | COMx (see in Device Manager) |
 | **Baud rate** | **115200** |
 | **Data bits** | 8 |
 | **Parity** | None |
@@ -96,9 +96,9 @@ Opcije:
 
 ### Connect
 
-Pritisni Open / Connect.
+Press Open / Connect.
 
-### Očekivani output:
+### Expected output:
 
 ```
 GrblHAL 1.1f ['$' for help]
@@ -107,41 +107,41 @@ GrblHAL 1.1f ['$' for help]
 [NEWOPT:ENUMS,RT+,HOME,RTC,ETH,SD]
 [FIRMWARE:grblHAL]
 [BOARD:RectaBot v1.0]
-[URL:https://github.com/kingort/RectaBot]
+[URL:https://github.com/rectabot/RectaBot]
 ok
 ```
 
-**Šta ovo znači:**
+**What this means:**
 
-| Linija | Značenje |
+| Line | Meaning |
 |---|---|
-| `GrblHAL 1.1f` | Verzija grblHAL-a |
-| `[VER:...:RectaBot v1.0]` | **Tvoj custom board prepoznat!** ✅ |
+| `GrblHAL 1.1f` | grblHAL version |
+| `[VER:...:RectaBot v1.0]` | **Your custom board is recognized!** ✅ |
 | `[OPT:VNMSL,35,1024,16,7]` | Compile options: V=valid, N=NV storage, M=ManualToolChange, S=safety door, L=2nd limit pin |
-| `[NEWOPT:...ETH,SD]` | **Ethernet i SD card enabled** ✅ |
-| `[BOARD:RectaBot v1.0]` | Board name iz `my_machine_map.h` ✅ |
-| `ok` | grblHAL spreman za komande |
+| `[NEWOPT:...ETH,SD]` | **Ethernet and SD card enabled** ✅ |
+| `[BOARD:RectaBot v1.0]` | Board name from `my_machine_map.h` ✅ |
+| `ok` | grblHAL is ready for commands |
 
-### Ako vidiš drugačiji output:
+### If you see different output:
 
-| Problem | Rešenje |
+| Problem | Solution |
 |---|---|
-| `[BOARD:RP2350]` umesto RectaBot | `BOARD_MY_MACHINE` nije aktivan u `my_machine.h` line 37 |
-| Nema `[NEWOPT:ETH]` | Ethernet nije compiled — proveri `ADD_ETHERNET ON` |
-| Nema `[NEWOPT:SD]` | SD card nije compiled — proveri `SDCARD_ENABLE 2` |
-| Garbage characters | Pogrešan baud rate — mora **115200** |
+| `[BOARD:RP2350]` instead of RectaBot | `BOARD_MY_MACHINE` is not active in `my_machine.h` line 37 |
+| No `[NEWOPT:ETH]` | Ethernet not compiled — verify `ADD_ETHERNET ON` |
+| No `[NEWOPT:SD]` | SD card not compiled — verify `SDCARD_ENABLE 2` |
+| Garbage characters | Wrong baud rate — must be **115200** |
 
 ---
 
-## 🔌 Korak 5: $pins verifikacija
+## 🔌 Step 5: $pins verification
 
-Kucaj u serial monitoru:
+Type in the serial monitor:
 
 ```
 $pins
 ```
 
-Trebao bi videti listu pinova:
+You should see a list of pins:
 
 ```
 [PIN:8,X:Step,GPIO.8]
@@ -162,48 +162,48 @@ Trebao bi videti listu pinova:
 [PIN:31,Aux Out 1,GPIO.31]
 ```
 
-**Cross-check sa [Pinout.md](../../Docs/Pinout.md):**
-- Ako svi pinovi se slažu → firmware je ispravno konfigurisan ✅
-- Ako nešto ne valja → vidi BUILD.md
+**Cross-check with [Pinout.md](../../Docs/Pinout.md):**
+- If all pins match → firmware is correctly configured ✅
+- If something is off → see BUILD.md
 
 ---
 
-## 🎯 Sledeći korak
+## 🎯 Next step
 
-Posle uspešnog flash-a → [CONFIG.md](CONFIG.md)
+After a successful flash → [CONFIG.md](CONFIG.md)
 
-Tamo ćeš:
-1. Postaviti INVERT_MASK ($2=31, $3=31, $4=1) za 74HC14D
-2. Konfigurisati steps/mm, max rate, acceleration
-3. Test prvi axis jog
+There you will:
+1. Set INVERT_MASK ($2=31, $3=31, $4=1) for the 74HC14D
+2. Configure steps/mm, max rate, acceleration
+3. Test the first axis jog
 
 ---
 
-## 🆘 Recovery — ako nešto pukne
+## 🆘 Recovery — if something breaks
 
-### Re-flash sa novim firmware-om:
+### Re-flash with new firmware:
 
 1. Cut power (24V off)
 2. Power on
 3. BOOTSEL procedure (BOOT + RESET)
-4. Drag-and-drop novi `.uf2`
+4. Drag-and-drop a new `.uf2`
 
 ### Wipe + bare metal:
 
-Ako želiš da resetuješ kompletno (npr. corrupt flash):
+If you want to fully reset (e.g. corrupt flash):
 
-1. Skini sa Raspberry Pi: **`flash_nuke.uf2`**
+1. Download from Raspberry Pi: **`flash_nuke.uf2`**
 2. URL: https://datasheets.raspberrypi.com/soft/flash_nuke.uf2
-3. Flash to → wipe Flash i RAM
-4. Posle restart-a, flash grblHAL ponovo
+3. Flash it → wipes Flash and RAM
+4. After restart, flash grblHAL again
 
 ### SWD recovery (advanced)
 
-Ako BOOTSEL više ne radi (rare):
-- Koristi **SWD interfejs** preko H1 header-a (4-pin)
-- Kabl: picoprobe (RP2040 Pico) ili J-Link
-- Tool: OpenOCD ili pyOCD
+If BOOTSEL no longer works (rare):
+- Use the **SWD interface** via the H1 header (4-pin)
+- Cable: picoprobe (RP2040 Pico) or J-Link
+- Tool: OpenOCD or pyOCD
 
 ---
 
-*Sledeći korak: [CONFIG.md](CONFIG.md) — grblHAL konfiguracija*
+*Next step: [CONFIG.md](CONFIG.md) — grblHAL configuration*

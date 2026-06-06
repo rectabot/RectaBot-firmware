@@ -1,76 +1,76 @@
 # RectaBot v1.0 — Build Instructions
 
-**Kako kompajlovati grblHAL firmware iz source-a za RectaBot v1.0.**
+**How to compile the grblHAL firmware from source for RectaBot v1.0.**
 
-Procena: **1-1.5h** (uključujući installaciju toolchain-a prvi put).
+Estimated: **1-1.5h** (including the first-time toolchain install).
 
 ---
 
-## 🛠️ Preduslovi (instaliraj prvi put)
+## 🛠️ Prerequisites (first-time install)
 
 ### Windows setup
 
 1. **VS Code** — https://code.visualstudio.com/
-2. **Raspberry Pi Pico extension** za VS Code:
-   - Otvori VS Code → Extensions (Ctrl+Shift+X)
-   - Pretraži: `Raspberry Pi Pico`
-   - Instaliraj official extension od Raspberry Pi (verified ID)
-3. **Pico SDK** će extension automatski instalirati pri prvom build-u (Pico SDK 2.2.0)
+2. **Raspberry Pi Pico extension** for VS Code:
+   - Open VS Code → Extensions (Ctrl+Shift+X)
+   - Search: `Raspberry Pi Pico`
+   - Install the official extension from Raspberry Pi (verified ID)
+3. The **Pico SDK** is installed automatically on first build (Pico SDK 2.2.0)
 
-**Total install time:** ~15-30 min (zavisno od interneta).
+**Total install time:** ~15-30 min (depending on internet speed).
 
 ---
 
-## 🔧 Build procedura — VS Code (preporučeno)
+## 🔧 Build procedure — VS Code (recommended)
 
-### Korak 1: Otvori projekat
+### Step 1: Open the project
 1. VS Code → **File → Open Folder**
-2. Selektuj: `C:\Users\Filip\Desktop\RectaBot\Firmware`
-3. VS Code Pico extension auto-detektuje `CMakeLists.txt`
+2. Select: `C:\Users\Filip\Desktop\RectaBot\Firmware`
+3. The VS Code Pico extension auto-detects `CMakeLists.txt`
 
-### Korak 2: Konfiguriši build options
+### Step 2: Configure build options
 
-Pre prvog build-a, otvori `CMakeLists.txt` i proveri:
+Before the first build, open `CMakeLists.txt` and check:
 
 ```cmake
 # Line 29
 set(PICO_BOARD pico2 CACHE STRING "Board type")  # ✅ pico2 = RP2350
 
 # Line 20
-option(ADD_ETHERNET "Add Ethernet networking" OFF)  # ⚠️ Promeni u ON
+option(ADD_ETHERNET "Add Ethernet networking" OFF)  # ⚠️ Change to ON
 ```
 
-**Izmeni line 20 u:**
+**Change line 20 to:**
 ```cmake
 option(ADD_ETHERNET "Add Ethernet networking" ON)
 ```
 
-### Korak 3: Konfiguriši my_machine.h
+### Step 3: Configure my_machine.h
 
-Otvori `my_machine.h` i **uncomment** sledeće linije:
+Open `my_machine.h` and **uncomment** the following lines:
 
 ```c
 #define ETHERNET_ENABLE         1   // Line 61, uncomment
 #define _WIZCHIP_            5500   // Line 62, uncomment
-#define SDCARD_ENABLE           2   // Line 67, uncomment (2 = sa YModem upload)
+#define SDCARD_ENABLE           2   // Line 67, uncomment (2 = with YModem upload)
 ```
 
-### Korak 4: Configure project (prvi put)
+### Step 4: Configure project (first time)
 
 1. VS Code → **Command Palette** (Ctrl+Shift+P)
-2. Ukucaj: `Raspberry Pi Pico: Configure CMake`
-3. Sačekaj da konfiguriše (~2-5 min)
-4. **Output panel** ne sme imati errore — ako ima, vidi Troubleshooting
+2. Type: `Raspberry Pi Pico: Configure CMake`
+3. Wait for configuration (~2-5 min)
+4. The **Output panel** must show no errors — if there are any, see Troubleshooting
 
-### Korak 5: Build
+### Step 5: Build
 
 1. VS Code → **Command Palette** (Ctrl+Shift+P)
-2. Ukucaj: `Raspberry Pi Pico: Compile Project`
-3. Sačekaj (~3-7 min, prvi put duže zbog SDK download-a)
+2. Type: `Raspberry Pi Pico: Compile Project`
+3. Wait (~3-7 min, longer on the first run due to SDK download)
 
 **Build output:** `build/grblHAL.uf2` (~500 KB)
 
-### Korak 6: Rename i premesti
+### Step 6: Rename and move
 
 ```powershell
 Copy-Item build/grblHAL.uf2 release/grblHAL_RectaBot_v1.0.uf2
@@ -78,13 +78,13 @@ Copy-Item build/grblHAL.uf2 release/grblHAL_RectaBot_v1.0.uf2
 
 ---
 
-## 🔧 Build procedura — Command Line (alternativa)
+## 🔧 Build procedure — Command line (alternative)
 
-Ako ne želiš VS Code, koristi direktno cmake + ninja:
+If you don't want VS Code, use cmake + ninja directly:
 
 ### Setup
 ```powershell
-# Postavi Pico SDK path (ako nije globalno)
+# Set the Pico SDK path (if it isn't global)
 $env:PICO_SDK_PATH = "$env:USERPROFILE\.pico-sdk\sdk\2.2.0"
 $env:PICO_TOOLCHAIN_PATH = "$env:USERPROFILE\.pico-sdk\toolchain\14_2_Rel1"
 ```
@@ -106,16 +106,16 @@ ninja
 
 ---
 
-## 🧪 Verifikacija build-a
+## 🧪 Build verification
 
-Pre flash-a, proveri da firmware sadrži RectaBot board name:
+Before flashing, verify that the firmware contains the RectaBot board name:
 
 ```powershell
-# Ako imaš strings.exe (Sysinternals):
+# If you have strings.exe (Sysinternals):
 strings build/grblHAL.uf2 | Select-String "RectaBot"
 ```
 
-Trebao bi videti:
+You should see:
 ```
 RectaBot v1.0
 ```
@@ -125,48 +125,48 @@ RectaBot v1.0
 ## 🆘 Troubleshooting
 
 ### "Pico SDK not found"
-- VS Code Pico extension treba prvi put da skine SDK
-- Output panel → **Pico** tab → vidi progress
-- Restart VS Code ako se zaglavi
+- The VS Code Pico extension needs to download the SDK the first time
+- Output panel → **Pico** tab → see progress
+- Restart VS Code if it gets stuck
 
 ### "CMake error: PICO_BOARD pico2 not found"
-- Pico SDK verzija je < 2.0 (ne podržava RP2350)
-- Update Pico SDK na minimum 2.1.0
+- Pico SDK version is < 2.0 (does not support RP2350)
+- Update Pico SDK to 2.1.0 minimum
 - VS Code → Command Palette → `Pico: Switch SDK version`
 
 ### "Error in driverPIO.pio"
 - PIO assembler problem
-- Verovatno conflict sa custom PIO modifikacijama
-- Ako ne menjaš driverPIO.pio → reset to default sa git
+- Probably a conflict with custom PIO modifications
+- If you didn't modify driverPIO.pio → reset it to default via git
 
 ### "linker error: too many GPIO pins"
-- RP2350**A** (QFN-60) ima 30 GPIO-a, RP2350**B** ima 48 GPIO-a
-- RectaBot koristi GPIO 0-47 → MORA biti RP2350B
-- Proveri: `PICO_BOARD` mora biti `pico2` (NE `pico` ili `pico_w`)
-- Možda treba custom board file ako Pico SDK ne podržava QFN-80 default
+- RP2350**A** (QFN-60) has 30 GPIOs, RP2350**B** has 48 GPIOs
+- RectaBot uses GPIO 0-47 → MUST be RP2350B
+- Verify: `PICO_BOARD` must be `pico2` (NOT `pico` or `pico_w`)
+- A custom board file may be needed if the Pico SDK does not support QFN-80 by default
 
-### Build prošao ali UF2 ne radi (RP2350B QFN-80)
-- Mogući problem: Pico SDK default `pico2` board file definiše samo GPIO 0-29
-- **Solution:** Kreiraj custom board file u `$PICO_SDK_PATH/src/boards/include/boards/rp2350b.h`
-- Ili setuj `PICO_PLATFORM=rp2350-arm-s` direktno
+### Build succeeded but UF2 doesn't work (RP2350B QFN-80)
+- Possible issue: the Pico SDK default `pico2` board file only defines GPIO 0-29
+- **Solution:** create a custom board file at `$PICO_SDK_PATH/src/boards/include/boards/rp2350b.h`
+- Or set `PICO_PLATFORM=rp2350-arm-s` directly
 
-**Vidi reference board:** [boards/RP2350B_5X_map.h](../boards/RP2350B_5X_map.h) — to je grblHAL stock RP2350B 5-axis template.
+**Reference board:** [boards/RP2350B_5X_map.h](../boards/RP2350B_5X_map.h) — this is the grblHAL stock RP2350B 5-axis template.
 
 ---
 
 ## 📋 Build checklist
 
-Pre prvog flash-a:
+Before the first flash:
 
-- [ ] VS Code + Pico extension instalirani
-- [ ] Pico SDK 2.2.0+ instaliran
+- [ ] VS Code + Pico extension installed
+- [ ] Pico SDK 2.2.0+ installed
 - [ ] `CMakeLists.txt` line 20: `ADD_ETHERNET ON`
-- [ ] `my_machine.h` ETHERNET, SDCARD, WIZCHIP uncomment
+- [ ] `my_machine.h` ETHERNET, SDCARD, WIZCHIP uncommented
 - [ ] `CMakeLists.txt` line 29: `PICO_BOARD pico2`
 - [ ] Configure CMake → 0 errors
-- [ ] Build → `build/grblHAL.uf2` postoji (~500 KB)
-- [ ] Rename → `release/grblHAL_RectaBot_v1.0.uf2`
-- [ ] File size > 200 KB (manje = build je failed)
+- [ ] Build → `build/grblHAL.uf2` exists (~500 KB)
+- [ ] Renamed → `release/grblHAL_RectaBot_v1.0.uf2`
+- [ ] File size > 200 KB (smaller = build failed)
 
 ---
 
@@ -180,8 +180,8 @@ Memory region         Used Size  Region Size  %age Used
 [100%] Built target grblHAL
 ```
 
-Build prošao = `grblHAL.uf2` u `build/` folderu.
+Build succeeded = `grblHAL.uf2` in the `build/` folder.
 
 ---
 
-*Sledeći korak: [FLASH.md](FLASH.md)*
+*Next step: [FLASH.md](FLASH.md)*

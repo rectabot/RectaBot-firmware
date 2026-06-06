@@ -59,7 +59,7 @@ $114=2000.000
 $124=200.000
 $134=200.000
 
-; Network (optional, ako koristiš Ethernet)
+; Network (optional, if you use Ethernet)
 ; $70=1
 ; $71=23
 ; $72=80

@@ -2,9 +2,9 @@
   RectaBot v1.0 — 5 Axis CNC Controller pin map for grblHAL
 
   Hardware: RP2350B (QFN-80) + W5500 Ethernet + W25Q128 Flash
-  Stepper level shift: 74HC14D (Schmitt INVERTER) → STEP/DIR/EN INVERT_MASK obavezno!
-  Inputs: LTV-217-B-G optokapler × 10, izolovan 24V_ISO domen
-  Coolant: kroz 74HC14D → SSR (invertovano!)
+  Stepper level shift: 74HC14D (Schmitt INVERTER) → STEP/DIR/EN INVERT_MASK required!
+  Inputs: LTV-217-B-G optocouplers × 10, isolated 24V_ISO domain
+  Coolant: through 74HC14D → SSR (inverted!)
 
   Pinout reference: Docs/Pinout.md
 */
@@ -21,8 +21,8 @@
 #define BOARD_URL "https://github.com/kingort/RectaBot"
 
 // =============================================================
-// STEPPER OUTPUTS (kroz 74HC14D Schmitt inverter → DM556 Common Anode)
-// PIO zahteva konsekutivne pinove za STEP!
+// STEPPER OUTPUTS (through 74HC14D Schmitt inverter → DM556 Common Anode)
+// PIO requires consecutive pins for STEP!
 // =============================================================
 
 #define STEP_PORT               GPIO_PIO
@@ -52,7 +52,7 @@
 #endif
 
 // =============================================================
-// LIMIT SWITCHES (preko LTV-217 optokaplera, 24V_ISO)
+// LIMIT SWITCHES (via LTV-217 optocouplers, 24V_ISO)
 // GP33-37: X_MIN, Y_MIN, Z_MAX, A_MIN, B_MIN
 // =============================================================
 
@@ -62,11 +62,11 @@
 #define LIMIT_INMODE            GPIO_MAP
 
 #if N_ABC_MOTORS > 0
-#define M3_LIMIT_PIN            36  // A osa
+#define M3_LIMIT_PIN            36  // A axis
 #endif
 
 #if N_ABC_MOTORS == 2
-#define M4_LIMIT_PIN            37  // B osa (Y2 auto-square)
+#define M4_LIMIT_PIN            37  // B axis (Y2 auto-square)
 #endif
 
 // =============================================================
@@ -77,7 +77,7 @@
 #define AUXINPUT1_PIN           39  // PROBE
 #define AUXINPUT2_PIN           40  // CYCLE_START
 #define AUXINPUT3_PIN           41  // FEED_HOLD
-#define AUXINPUT4_PIN           42  // DOOR (NC serijski lanac MAX krajnika)
+#define AUXINPUT4_PIN           42  // DOOR (NC serial chain of MAX switches)
 
 #if CONTROL_ENABLE & CONTROL_HALT
 #define RESET_PIN               AUXINPUT0_PIN
@@ -102,14 +102,14 @@
 #endif
 
 // =============================================================
-// SPINDLE / LASER (PWM kroz GP27, deljeno spindle+laser)
+// SPINDLE / LASER (PWM via GP27, shared between spindle and laser)
 // =============================================================
 
 #define AUXOUTPUT0_PORT         GPIO_OUTPUT  // Spindle enable
 #define AUXOUTPUT0_PIN          30
 #define AUXOUTPUT1_PORT         GPIO_OUTPUT  // Spindle direction
 #define AUXOUTPUT1_PIN          31
-#define AUXOUTPUT2_PORT         GPIO_OUTPUT  // Spindle PWM (deljeno sa laser)
+#define AUXOUTPUT2_PORT         GPIO_OUTPUT  // Spindle PWM (shared with laser)
 #define AUXOUTPUT2_PIN          27
 
 #if DRIVER_SPINDLE_ENABLE
@@ -126,7 +126,7 @@
 #endif
 
 // =============================================================
-// COOLANT / AUXILIARY (kroz 74HC14D → SSR — INVERTOVANO!)
+// COOLANT / AUXILIARY (via 74HC14D → SSR — INVERTED!)
 // =============================================================
 
 #define AUXOUTPUT3_PORT         GPIO_OUTPUT  // MIST (M7)
@@ -150,20 +150,20 @@
 // COMMUNICATION
 // =============================================================
 
-// UART0 — RS422 Pendant (Full Duplex preko SP3485)
+// UART0 — RS422 Pendant (Full Duplex via SP3485)
 #define SERIAL_PORT             0
 #define UART_0_TX_PIN           28
 #define UART_0_RX_PIN           29
 
-// UART1 — RS485 Modbus (Half Duplex preko SP3485)
+// UART1 — RS485 Modbus (Half Duplex via SP3485)
 #define SERIAL1_PORT            1
 #define UART_1_TX_PIN           24
 #define UART_1_RX_PIN           25
 
 // RS485 DE/RE direction control
 #define AUXOUTPUT6_PORT         GPIO_OUTPUT
-#define AUXOUTPUT6_PIN          26  // RS485 DE/RE (smer komunikacije)
-#define MODBUS_DIR_AUX          6   // referenca na AUXOUTPUT6
+#define AUXOUTPUT6_PIN          26  // RS485 DE/RE (communication direction)
+#define MODBUS_DIR_AUX          6   // reference to AUXOUTPUT6
 
 // =============================================================
 // SPI0 — W5500 Ethernet
@@ -196,24 +196,24 @@
 // USB
 // =============================================================
 
-#define VBUS_DETECT_PIN         47  // USB VBUS preko 10k/10k razdelnika (2.5V kad povezano)
+#define VBUS_DETECT_PIN         47  // USB VBUS via 10k/10k divider (2.5V when connected)
 
 // =============================================================
-// INVERT MASKS — KRITIČNO!
-// 74HC14D je Schmitt INVERTER — sve signale kroz njega treba invertovati
+// INVERT MASKS — CRITICAL!
+// 74HC14D is a Schmitt INVERTER — every signal through it must be inverted
 // =============================================================
 
-// STEP/DIR/EN idu kroz 74HC14D — moraju biti invertovani u firmware-u
+// STEP/DIR/EN pass through the 74HC14D — must be inverted in firmware
 #define DEFAULT_STEPPER_IDLE_LOCK_TIME 25
 #define DEFAULT_STEP_PULSE_DELAY       0
 #define DEFAULT_STEP_PULSE_MICROSECONDS 4
 
-// Setting $2 (step port invert)  — sve ose invertovane
-// Setting $3 (dir port invert)   — sve ose invertovane
-// Setting $4 (step enable invert) — invertovano
-// Ove postavke moraju se postaviti u $$ konfiguraciji nakon flash-a:
+// Setting $2 (step port invert)   — all axes inverted
+// Setting $3 (dir port invert)    — all axes inverted
+// Setting $4 (step enable invert) — inverted
+// These must be set in the $$ configuration after flashing:
 //   $2=31  (STEP X/Y/Z/A/B invert)
 //   $3=31  (DIR X/Y/Z/A/B invert)
 //   $4=1   (Enable invert)
-//   $5=31  (Limit invert — proveriti polaritet opto kola)
-//   $6=1   (Probe invert — proveriti)
+//   $5=31  (Limit invert — verify opto circuit polarity)
+//   $6=1   (Probe invert — verify)

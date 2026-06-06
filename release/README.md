@@ -1,34 +1,34 @@
 # RectaBot v1.0 — grblHAL Firmware Release
 
-**Spremno za flash na RP2350B kad ploče stignu.**
+**Ready to flash to the RP2350B when the boards arrive.**
 
 ---
 
-## 📦 Šta je u ovom folderu
+## 📦 What's in this folder
 
-| Fajl | Svrha |
+| File | Purpose |
 |---|---|
-| `README.md` | Ova dokumentacija |
-| `BUILD.md` | Kako kompajlovati firmware iz source-a |
-| `CONFIG.md` | Sample `$$` konfiguracija za 5-osu RectaBot |
-| `FLASH.md` | Procedura za flashovanje firmware-a |
-| `grblHAL_RectaBot_v1.0.uf2` | **TBD** — pre-built firmware (treba kompajlovati) |
+| `README.md` | This document |
+| `BUILD.md` | How to compile the firmware from source |
+| `CONFIG.md` | Sample `$$` configuration for the 5-axis RectaBot |
+| `FLASH.md` | Procedure for flashing the firmware |
+| `grblHAL_RectaBot_v1.0.uf2` | Pre-built firmware (already compiled, ready to flash) |
 
 ---
 
-## 🚀 Quick Path za bring-up dan
+## 🚀 Quick Path for bring-up day
 
-1. **Pre nego što ploča stigne:** Pročitaj [BUILD.md](BUILD.md) i kompajluj firmware (~1h)
-2. **Kad ploča stigne:** Pratiš [FLASH.md](FLASH.md) (~15 min)
-3. **Posle flash-a:** Pratiš [CONFIG.md](CONFIG.md) (~20 min)
+1. **Before the board arrives:** Read [BUILD.md](BUILD.md) and compile the firmware (~1h)
+2. **When the board arrives:** Follow [FLASH.md](FLASH.md) (~15 min)
+3. **After flashing:** Follow [CONFIG.md](CONFIG.md) (~20 min)
 
 ---
 
-## ⚙️ Build konfiguracija (verifikovana)
+## ⚙️ Build configuration (verified)
 
-| Parametar | Vrednost | Gde se postavlja |
+| Parameter | Value | Where it's set |
 |---|---|---|
-| **PICO_BOARD** | `pico2` (za RP2350) | `CMakeLists.txt` line 29 |
+| **PICO_BOARD** | `pico2` (for RP2350) | `CMakeLists.txt` line 29 |
 | **BOARD_MY_MACHINE** | enabled | `my_machine.h` line 37 |
 | **ADD_ETHERNET** | `ON` (W5500) | CMake build flag |
 | **ADD_SDCARD** | `ON` (microSD) | `my_machine.h` line 67 (SDCARD_ENABLE 2) |
@@ -38,39 +38,39 @@
 
 ---
 
-## ✅ Verifikovano
+## ✅ Verified
 
-- ✅ `my_machine_map.h` konzistentno sa [Pinout.md](../../Docs/Pinout.md)
-- ✅ STEP/DIR/EN pinovi su konsekutivni (PIO requirement)
-- ✅ INVERT_MASK ($2=31, $3=31, $4=1) potreban za 74HC14D Schmitt inverter
-- ✅ SPI0 (W5500) i SPI1 (microSD) odvojeni
-- ✅ B-osa kao Y2 tandem za auto-square
+- ✅ `my_machine_map.h` is consistent with [Pinout.md](../../Docs/Pinout.md)
+- ✅ STEP/DIR/EN pins are consecutive (PIO requirement)
+- ✅ INVERT_MASK ($2=31, $3=31, $4=1) needed for the 74HC14D Schmitt inverter
+- ✅ SPI0 (W5500) and SPI1 (microSD) are separate
+- ✅ The B axis works as a Y2 tandem for auto-square
 
 ---
 
-## ⚠️ Što treba uraditi PRE flash-a
+## ⚠️ What to do BEFORE flashing
 
-1. **Kompajluj firmware** — vidi [BUILD.md](BUILD.md)
-2. **Konfiguriši `my_machine.h`** za sve enabled opcije:
+1. **Compile the firmware** — see [BUILD.md](BUILD.md)
+2. **Configure `my_machine.h`** for all enabled options:
    - `ETHERNET_ENABLE` → uncomment + W5500
-   - `SDCARD_ENABLE` → 2 (sa YModem upload)
-3. **Konfiguriši `CMakeLists.txt`**:
-   - `option(ADD_ETHERNET ... ON)` → promeni OFF u ON
-4. **Build → `grblHAL.uf2`** u `build/` folderu
-5. **Rename u** `grblHAL_RectaBot_v1.0.uf2`
-6. **Premesti u** ovaj `release/` folder
+   - `SDCARD_ENABLE` → 2 (with YModem upload)
+3. **Configure `CMakeLists.txt`**:
+   - `option(ADD_ETHERNET ... ON)` → change OFF to ON
+4. **Build → `grblHAL.uf2`** in the `build/` folder
+5. **Rename to** `grblHAL_RectaBot_v1.0.uf2`
+6. **Move into** this `release/` folder
 
 ---
 
-## 📊 Build verifikacija
+## 📊 Build verification
 
-Pre nego što flash-uješ, proveri da li firmware sadrži ispravne pinove:
+Before you flash, verify that the firmware contains the correct pins:
 
 ```
 $pins
 ```
 
-Trebaš videti listu kao:
+You should see a list like:
 ```
 [PIN:X_LIMIT:GP33]
 [PIN:Y_LIMIT:GP34]
@@ -78,8 +78,8 @@ Trebaš videti listu kao:
 ...
 ```
 
-Ako se neka linija ne slaže sa Pinout.md → build je pogrešno konfigurisan.
+If a line doesn't match Pinout.md → the build is misconfigured.
 
 ---
 
-*Vidi takođe: [../README.md](../README.md) (Firmware folder) i [../my_machine_map.h](../boards/my_machine_map.h)*
+*See also: [../README.md](../README.md) (Firmware folder) and [../my_machine_map.h](../boards/my_machine_map.h)*
