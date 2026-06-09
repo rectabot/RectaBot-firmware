@@ -1,0 +1,48 @@
+RectaBot-firmware — Authors and Contributors
+=============================================
+
+This is a fork of grblHAL/RP2040 with a board map for the RectaBot v1.0
+hardware. As a GPL-3.0 fork, it inherits the upstream grblHAL authorship
+and adds RectaBot-specific contributions.
+
+
+## Upstream grblHAL Authors
+
+See https://github.com/grblHAL and the COPYING file for the complete list
+of upstream authors. The primary upstream maintainer is **Terje Io**.
+
+
+## RectaBot Fork — Project Lead
+
+**Filip Perić** <hello@rectabot.org>
+- RectaBot v1.0 board map (pin assignments, peripheral routing)
+- RectaBot-specific build configuration
+- Integration of the SP3485 RS-422/RS-485 transceivers
+- Kragujevac, Serbia
+
+
+## RectaBot Fork — Engineering Assistance
+
+**Claude (Anthropic)** — AI engineering partner
+- Board map drafting, build configuration review, English translation
+  of code comments and documentation
+- See NOTICE for the full description of the human–AI workflow
+
+
+## Fork Contributors
+
+(No external contributors yet for the RectaBot board map. As contributions
+arrive, they will be listed here.)
+
+
+---
+
+## How to be added
+
+If you contribute board map improvements, bug fixes, plugin work, or
+documentation via pull request, you will be listed here in your preferred
+form (name, GitHub handle, email — your choice).
+
+By contributing, you agree to license your contribution under GPL-3.0
+(matching the rest of this repository, as required by the upstream
+grblHAL license).

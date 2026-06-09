@@ -1,0 +1,78 @@
+RectaBot-firmware — Third-party attributions and acknowledgments
+=================================================================
+
+This repository is a GPL-3.0 fork of the grblHAL RP2040 driver, with a
+board map and configuration added for the RectaBot v1.0 hardware.
+
+
+## Upstream firmware
+
+### grblHAL (core + RP2040 driver)
+- Upstream: https://github.com/grblHAL
+- Specific upstream: https://github.com/grblHAL/RP2040
+- License: GPL-3.0
+- This fork inherits all upstream copyright notices and the GPL-3.0
+  license. See `COPYING` for the upstream copyright details and the
+  full GPL-3.0 license text.
+
+Primary upstream maintainer: **Terje Io** (terjeio)
+
+
+## Build-time dependencies
+
+### Raspberry Pi Pico SDK
+- Upstream: https://github.com/raspberrypi/pico-sdk
+- License: BSD-3-Clause
+- Provides hardware abstraction for the RP2350B microcontroller.
+
+### WIZnet ioLibrary
+- Upstream: https://github.com/Wiznet/ioLibrary_Driver
+- License: BSD-3-Clause
+- Used for the Ethernet driver (W5500).
+
+### FreeRTOS-Kernel (when enabled)
+- Upstream: https://github.com/FreeRTOS/FreeRTOS-Kernel
+- License: MIT
+- Optional RTOS for network and pendant tasks.
+
+
+## RectaBot v1.0 board map
+
+The board map (`boards/rectabot_v10_map.h` and related files) was developed
+specifically for the RectaBot v1.0 hardware. Pin assignments follow the
+schematic in the main `rectabot/RectaBot` repository.
+
+
+## Engineering assistance — Claude AI (Anthropic)
+
+Portions of the RectaBot board map, build configuration, and English
+translation of code comments were developed in collaboration with
+**Claude** (Anthropic's AI assistant), used as an engineering partner.
+
+Specifically, Claude was used to:
+
+- Draft the initial RectaBot board map based on the schematic
+- Translate Serbian comments to English in RectaBot-specific files
+- Review build configuration for the RP2350B target
+- Help organize the integration of the SP3485 transceivers
+
+**All final design decisions and engineering choices were made by
+Filip Perić.** Claude served as a fast research and drafting partner —
+not as a decision-maker.
+
+This acknowledgment is intentionally transparent. Open source deserves
+open process disclosure.
+
+
+## Acknowledgments
+
+- **Terje Io** and the **grblHAL community** for the firmware foundation
+  that makes this CNC controller possible
+- **Volksolive** (upstream RP2040 driver contributor)
+- **Raspberry Pi Foundation** for the RP2350 microcontroller and its
+  open SDK
+
+
+---
+
+For questions, contact: hello@rectabot.org
