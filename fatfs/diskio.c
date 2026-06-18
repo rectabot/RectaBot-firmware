@@ -22,6 +22,20 @@
 #include "hardware/spi.h"
 #include "pico/stdlib.h"
 
+// RectaBot v1.0: the SD card has its own SPI bus (SPI1) separate from the
+// W5500 Ethernet (SPI0). When a dedicated SD SPI port is defined, route all
+// SD card SPI traffic through sd_spi.c (SD_SPI_PORT) instead of spi.c
+// (generic SPI_PORT), so SD and networking can run at the same time.
+#if SDCARD_ENABLE && defined(SD_SPI_PORT)
+#include "sd_spi.h"
+#define spi_start       sd_spi_start
+#define spi_set_speed   sd_spi_set_speed
+#define spi_get_byte    sd_spi_get_byte
+#define spi_put_byte    sd_spi_put_byte
+#define spi_read        sd_spi_read
+#define spi_write       sd_spi_write
+#endif
+
 /* Definitions for MMC/SDC command */
 #define CMD0    (0x40+0)    /* GO_IDLE_STATE */
 #define CMD1    (0x40+1)    /* SEND_OP_COND */

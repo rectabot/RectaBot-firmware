@@ -25,8 +25,12 @@ option(ADD_MQTT "Add MQTT client API" OFF)
 #
 option(AddMyPlugin "Add my_plugin.c to build" OFF)
 
-# Select the correct board in VSCode, the following line will be updated accordingly
-set(PICO_BOARD pico2 CACHE STRING "Board type")
+# RectaBot v1.0 hardware = RP2350B (QFN-80, 48 GPIO) + W25Q128 (16MB) flash.
+# MUST be an RP2350B board (PICO_RP2350A=0) so NUM_BANK0_GPIOS=48 and the 64-bit
+# DIGITAL_IN macro is compiled — otherwise inputs on GP32-47 (all limits/controls)
+# read the wrong register (32-bit gpio_in) and never trigger.
+# NOTE: do NOT let the VSCode Pico extension rewrite this back to "pico2" (RP2350A).
+set(PICO_BOARD weact_studio_rp2350b_core CACHE STRING "Board type")
 
 include(pico_sdk_import.cmake)
 
@@ -70,6 +74,7 @@ if(AddMyPlugin)
     flash.c
     i2c.c
     spi.c
+    sd_spi.c
     thcad2.c
     sr16_out.c
     ioports.c
@@ -93,6 +98,7 @@ else()
     flash.c
     i2c.c
     spi.c
+    sd_spi.c
     thcad2.c
     sr16_out.c
     ioports.c
@@ -119,6 +125,10 @@ target_compile_definitions(grblHAL PUBLIC RP_MCU=2350)
 endif()
 target_compile_definitions(grblHAL PUBLIC RP2040)
 target_compile_definitions(grblHAL PUBLIC NEW_FATFS)
+# N_SPINDLE must be compile-wide: grbl.h includes config.h directly (without my_machine.h),
+# so a #define in my_machine.h alone leaves grbl core files at N_SPINDLE=1 and the 2nd
+# (Modbus VFD) spindle fails to register. Set here so ALL translation units agree.
+target_compile_definitions(grblHAL PUBLIC N_SPINDLE=2)
 #target_compile_definitions(grblHAL PUBLIC LITTLEFS_ENABLE=1)
 
 if(ADD_WIFI)

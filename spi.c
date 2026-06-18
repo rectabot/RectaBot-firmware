@@ -21,7 +21,9 @@
 
 #include "driver.h"
 
-#if SPI_ENABLE
+// SPI_PORT is the generic (networking/Trinamic) SPI bus. The SD card has its
+// own bus handled by sd_spi.c, so spi.c is only needed when SPI_PORT exists.
+#if SPI_ENABLE && defined(SPI_PORT)
 
 #include "hardware/dma.h"
 #include "hardware/spi.h"
