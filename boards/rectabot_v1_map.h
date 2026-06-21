@@ -81,7 +81,7 @@
 #define AUXINPUT1_PIN           39  // PROBE
 #define AUXINPUT2_PIN           40  // CYCLE_START
 #define AUXINPUT3_PIN           41  // FEED_HOLD
-#define AUXINPUT4_PIN           42  // DOOR (NC serial chain of MAX switches)
+#define AUXINPUT4_PIN           42  // DOOR (safety door input; set $14 invert per switch type)
 
 #if CONTROL_ENABLE & CONTROL_HALT
 #define RESET_PIN               AUXINPUT0_PIN
@@ -133,12 +133,13 @@
 // COOLANT / AUXILIARY (via 74HC14D → SSR — INVERTED!)
 // =============================================================
 
+// CN40 silkscreen order (pin1..5): +5V / VAC / FLOOD / MIST / GND → GP0=VAC, GP1=FLOOD, GP2=MIST
 #define AUXOUTPUT3_PORT         GPIO_OUTPUT  // MIST (M7)
-#define AUXOUTPUT3_PIN          0
+#define AUXOUTPUT3_PIN          2
 #define AUXOUTPUT4_PORT         GPIO_OUTPUT  // FLOOD (M8)
 #define AUXOUTPUT4_PIN          1
 #define AUXOUTPUT5_PORT         GPIO_OUTPUT  // VAC (M62/M63)
-#define AUXOUTPUT5_PIN          2
+#define AUXOUTPUT5_PIN          0
 
 #if COOLANT_ENABLE
 #define COOLANT_PORT            GPIO_OUTPUT

@@ -107,7 +107,7 @@
 #define PROBE_ENABLE            1 // Default enabled, remove comment to disable probe input.
 //#define PROBE2_ENABLE           1 // Enable second regular probe input, depending on the board the input assigned may be predefined.
 //#define TOOLSETTER_ENABLE       1 // Enable toolsetter input, depending on the board the input assigned may be predefined.
-//#define SAFETY_DOOR_ENABLE      1
+#define SAFETY_DOOR_ENABLE      1 // GP42 door input: opening the door holds the machine until closed. Neutral default (no forced invert) — set $14 to match your switch (NO/NC).
 //#define MOTOR_FAULT_ENABLE      1
 //#define MOTOR_WARNING_ENABLE    1
 //#define PROBE_DISCONNECT_ENABLE 1
@@ -141,12 +141,13 @@
 //#define HTTP_ENABLE          1 // http daemon - requires SD card enabled.
 //#define WEBDAV_ENABLE        1 // webdav protocol - requires http daemon and SD card enabled.
 #endif
-// The following symbols have the default values as shown, uncomment and change as needed.
-//#define NETWORK_STA_HOSTNAME    "grblHAL"
-//#define NETWORK_STA_IPMODE      1 // 0 = static, 1 = DHCP, 2 = AutoIP
-//#define NETWORK_STA_IP          "192.168.5.1"
-//#define NETWORK_STA_GATEWAY     "192.168.5.1"
-//#define NETWORK_STA_MASK        "255.255.255.0"
+// Fixed network defaults so the board auto-connects at a known IP after every
+// flash (flashing a different axis count resets NVS to these compile-time values).
+#define NETWORK_STA_HOSTNAME    "rectabot"
+#define NETWORK_STA_IPMODE      0 // 0 = static, 1 = DHCP, 2 = AutoIP
+#define NETWORK_STA_IP          "192.168.5.1"
+#define NETWORK_STA_GATEWAY     "192.168.5.1"
+#define NETWORK_STA_MASK        "255.255.255.0"
 #if WIFI_SOFTAP > 0
 //#define NETWORK_AP_SSID         "grblHAL_AP"
 //#define NETWORK_AP_PASSWORD     "grblHALap"
