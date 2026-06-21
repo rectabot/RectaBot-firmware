@@ -131,6 +131,15 @@ target_compile_definitions(grblHAL PUBLIC NEW_FATFS)
 target_compile_definitions(grblHAL PUBLIC N_SPINDLE=2)
 #target_compile_definitions(grblHAL PUBLIC LITTLEFS_ENABLE=1)
 
+# N_AXIS override for build variants. Default (unset) keeps grbl core at its
+# config.h default of 3 (X/Y/Z). Build a multi-axis variant by passing e.g.
+# -DRECTABOT_N_AXIS=4 on the cmake command line (see scripts/build-variant.ps1).
+# Must be compile-wide: grbl.h pulls only config.h, not my_machine.h — same
+# rationale as N_SPINDLE above.
+if(DEFINED RECTABOT_N_AXIS)
+    target_compile_definitions(grblHAL PUBLIC N_AXIS=${RECTABOT_N_AXIS})
+endif()
+
 if(ADD_WIFI)
     target_compile_definitions(grblHAL PUBLIC WIFI_ENABLE=1)
     target_compile_definitions(grblHAL PUBLIC NDEBUG)

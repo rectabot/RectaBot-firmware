@@ -26,6 +26,10 @@ $RECYCLE.BIN/
 
 build
 build_b/
+build-*/
+
+# Transient backups from scripts/build-variant.ps1
+*.bak
 
 #
 # =========================
