@@ -10,7 +10,7 @@
     - SPI0: W5500 Ethernet (spi.c, generic SPI_PORT)
     - SPI1: microSD card   (sd_spi.c, SD_SPI_PORT)
 
-  Pinout reference: Docs/Pinout.md
+  Pinout reference: Docs/Reference/Pinout.md
 */
 
 #if RP_MCU != 2350
@@ -65,12 +65,11 @@
 #define Z_LIMIT_PIN             35
 #define LIMIT_INMODE            GPIO_MAP
 
-#if N_ABC_MOTORS > 0
-#define M3_LIMIT_PIN            36  // A axis
-#endif
-
-#if N_ABC_MOTORS == 2
-#define M4_LIMIT_PIN            37  // B axis (Y2 auto-square)
+// Extra motor limit inputs (GP36/GP37) are claimed ONLY for an auto-squared axis,
+// whose 2nd motor needs its own home switch. Rotary A/B (4/5-axis) are not homed and
+// plain ganged Y2 shares the Y switch -> leave GP36/GP37 free (no phantom hard-limit trips).
+#if Y_AUTO_SQUARE
+#define M3_LIMIT_PIN            36  // 2nd Y switch (Y2 auto-square; Y2 = motor3 when N_AXIS=3)
 #endif
 
 // =============================================================
@@ -164,6 +163,10 @@
 #define SERIAL1_PORT            1
 #define UART_1_TX_PIN           24
 #define UART_1_RX_PIN           25
+// Bind Modbus RTU to this stream (uart1, instance 1). Without this it defaults to
+// -1 (auto) and claims the FIRST modbus_ready stream = uart0 (GP28/29, pendant),
+// so VFD frames never reach the RS485 transceiver -> constant "VFD timeout".
+#define MODBUS_RTU_STREAM       1
 
 // RS485 DE/RE direction control
 #define AUXOUTPUT6_PORT         GPIO_OUTPUT
