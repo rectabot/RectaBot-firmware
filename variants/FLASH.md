@@ -62,8 +62,14 @@ RPI-RP2 (E:)  ← drive letter may differ
 ### Procedure:
 
 1. Open **File Explorer**
-2. Find `grblHAL_RectaBot_v1.0.uf2` (likely in `Firmware/release/`)
+2. Find the `.uf2` for YOUR machine:
+   `Firmware/variants/<variant>/grblHAL_RectaBot_<variant>_v<x.y>.uf2`
+   (e.g. `variants/4axis-a-ganged-y/grblHAL_RectaBot_4axis-a-ganged-y_v1.0.uf2`).
+   See [variants/README.md](README.md) for the matrix.
 3. **Drag-and-drop** the file into the `RPI-RP2` drive
+
+> Or skip BOOTSEL entirely: use RectaControl's **Firmware** panel — it lists the
+> variants, sends `$UF2` to enter the bootloader, and flashes for you.
 
 ### What to expect:
 
@@ -126,7 +132,7 @@ ok
 
 | Problem | Solution |
 |---|---|
-| `[BOARD:RP2350]` instead of RectaBot | `BOARD_MY_MACHINE` is not active in `my_machine.h` line 37 |
+| `[BOARD:RP2350]` instead of RectaBot | `BOARD_RECTABOT` is not active in `my_machine.h` |
 | No `[NEWOPT:ETH]` | Ethernet not compiled — verify `ADD_ETHERNET ON` |
 | No `[NEWOPT:SD]` | SD card not compiled — verify `SDCARD_ENABLE 2` |
 | Garbage characters | Wrong baud rate — must be **115200** |

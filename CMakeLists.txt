@@ -140,6 +140,16 @@ if(DEFINED RECTABOT_N_AXIS)
     target_compile_definitions(grblHAL PUBLIC N_AXIS=${RECTABOT_N_AXIS})
 endif()
 
+# Extra compile-wide defines for build variants (e.g. Y_GANGED=1, Y_AUTO_SQUARE=1),
+# passed space-separated via -DRECTABOT_DEFINES="...". Must be compile-wide so grbl core
+# (config.h only) and the driver (my_machine.h) agree on N_GANGED / N_ABC_MOTORS.
+if(DEFINED RECTABOT_DEFINES)
+    separate_arguments(_rb_defs UNIX_COMMAND "${RECTABOT_DEFINES}")
+    foreach(_d IN LISTS _rb_defs)
+        target_compile_definitions(grblHAL PUBLIC ${_d})
+    endforeach()
+endif()
+
 if(ADD_WIFI)
     target_compile_definitions(grblHAL PUBLIC WIFI_ENABLE=1)
     target_compile_definitions(grblHAL PUBLIC NDEBUG)

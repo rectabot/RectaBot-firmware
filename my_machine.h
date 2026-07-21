@@ -116,12 +116,14 @@
 //#define SINGLE_BLOCK_ENABLE     1
 //#define LIMITS_OVERRIDE_ENABLE  1
 
-// If the selected board map supports more than three motors ganging and/or auto-squaring
-// of axes can be enabled here.
+// Ganging / auto-squaring is NOT set here — it is passed COMPILE-WIDE per build
+// variant (build.conf DEFINES -> -DY_GANGED=1 etc.), so grbl core and the driver
+// agree on N_GANGED/N_ABC_MOTORS. See variants/ and scripts/build-variant.ps1.
+// (Manual single-config builds: uncomment one of the lines below.)
 //#define X_GANGED             1
 //#define X_AUTO_SQUARE        1
-#define Y_GANGED             1
-#define Y_AUTO_SQUARE        1
+//#define Y_GANGED             1
+//#define Y_AUTO_SQUARE        1
 //#define Z_GANGED             1
 //#define Z_AUTO_SQUARE        1
 // For ganged axes the limit switch input (if available) can be configured to act as a max travel limit switch.

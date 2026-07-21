@@ -70,11 +70,14 @@ Open `my_machine.h` and **uncomment** the following lines:
 
 **Build output:** `build/grblHAL.uf2` (~500 KB)
 
-### Step 6: Rename and move
+### Step 6: Build a named/versioned variant (recommended)
 
+Instead of a one-off build, use the variant script so the output is named and versioned:
 ```powershell
-Copy-Item build/grblHAL.uf2 release/grblHAL_RectaBot_v1.0.uf2
+./scripts/build-variant.ps1 4axis-a-ganged-y
 ```
+It reads `variants/<name>/build.conf` (`N_AXIS` + compile-wide `DEFINES`) and drops
+`grblHAL_RectaBot_<name>_v<x.y>.uf2` into the variant folder. See [variants/README.md](README.md).
 
 ---
 
@@ -150,7 +153,7 @@ RectaBot v1.0
 - **Solution:** create a custom board file at `$PICO_SDK_PATH/src/boards/include/boards/rp2350b.h`
 - Or set `PICO_PLATFORM=rp2350-arm-s` directly
 
-**Reference board:** [boards/RP2350B_5X_map.h](../boards/RP2350B_5X_map.h) — this is the grblHAL stock RP2350B 5-axis template.
+**RectaBot board map:** [boards/rectabot_v1_map.h](../boards/rectabot_v1_map.h) — the actual RectaBot v1.0 pin map, shared by all build variants.
 
 ---
 
