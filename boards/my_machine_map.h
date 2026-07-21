@@ -6,7 +6,7 @@
   Inputs: LTV-217-B-G optocouplers × 10, isolated 24V_ISO domain
   Coolant: through 74HC14D → SSR (inverted!)
 
-  Pinout reference: Docs/Pinout.md
+  Pinout reference: Docs/Reference/Pinout.md
 */
 
 #if RP_MCU != 2350
