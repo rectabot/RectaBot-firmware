@@ -17,6 +17,19 @@
 #error "Board has a RP2350 processor!"
 #endif
 
+// RectaBot v1.0 is an RP2350B (QFN-80, 48 GPIO). It MUST be built for the RP2350B target
+// so NUM_BANK0_GPIOS=48 and the 64-bit DIGITAL_IN macro is used. If the build slips to the
+// RP2350A target ("pico2", 30 GPIO) — e.g. the VSCode Pico extension rewrote PICO_BOARD —
+// every input on GP32-47 (ALL limits + ESTOP/probe/cycle-start/hold/door) silently reads the
+// wrong register and never triggers. Fail LOUD here instead of shipping dead inputs.
+// Fix: PICO_BOARD=weact_studio_rp2350b_core (see CMakeLists.txt). Builds via Claude use it.
+#if defined(PICO_RP2350A) && PICO_RP2350A
+#error "Wrong target: RP2350A ('pico2'). RectaBot v1.0 is RP2350B — set PICO_BOARD=weact_studio_rp2350b_core (inputs on GP32-47 would be dead otherwise)."
+#endif
+#if defined(NUM_BANK0_GPIOS) && (NUM_BANK0_GPIOS < 48)
+#error "NUM_BANK0_GPIOS < 48: not an RP2350B target. RectaBot uses GP32-47 for limits/controls; set PICO_BOARD=weact_studio_rp2350b_core."
+#endif
+
 #if N_ABC_MOTORS > 2
 #error "RectaBot supports maximum 2 ABC motors (A + B for Y2 tandem)!"
 #endif
