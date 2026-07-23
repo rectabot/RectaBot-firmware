@@ -232,21 +232,26 @@
 #define VBUS_DETECT_PIN         47  // USB VBUS via 10k/10k divider (2.5V when connected)
 
 // =============================================================
-// INVERT MASKS — CRITICAL!
-// 74HC14D is a Schmitt INVERTER — every signal through it must be inverted
+// INVERT MASKS
+// The 74HC14D is a Schmitt INVERTER, but the drivers are wired Common Anode,
+// so the inversion is already accounted for on STEP — no step-invert is needed.
+// Values below are the ones validated on the reference board ($$ dump).
 // =============================================================
 
-// STEP/DIR/EN pass through the 74HC14D — must be inverted in firmware
 #define DEFAULT_STEPPER_IDLE_LOCK_TIME 25
 #define DEFAULT_STEP_PULSE_DELAY       0
 #define DEFAULT_STEP_PULSE_MICROSECONDS 4
 
-// Setting $2 (step port invert)   — all axes inverted
-// Setting $3 (dir port invert)    — all axes inverted
-// Setting $4 (step enable invert) — inverted
-// These must be set in the $$ configuration after flashing:
-//   $2=31  (STEP X/Y/Z/A/B invert)
-//   $3=31  (DIR X/Y/Z/A/B invert)
-//   $4=1   (Enable invert)
-//   $5=31  (Limit invert — verify opto circuit polarity)
-//   $6=1   (Probe invert — verify)
+// Board-determined (from the 74HC14D level-shifter + LTV-217 opto inputs) —
+// set once after flashing:
+//   $2=0    STEP invert OFF   — Common Anode already accounts for the 74HC14D
+//                               inversion; $2!=0 holds the opto on at idle (missed steps)
+//   $4=15   ENABLE invert     — the 74HC14D inverts EN, so invert on every axis:
+//                               7 = 3-axis, 15 = 4-axis, 31 = 5-axis
+//   $5=0    LIMIT invert OFF  — the opto inputs already read active-low
+//   $6=1    PROBE invert ON
+//
+// Machine-specific (depend on wiring/mechanics — the user sets these, NOT fixed):
+//   $3      DIRECTION invert  — jog each axis; flip that axis's bit if it runs backwards
+//   $23     HOMING direction  — which end each axis homes toward
+//   $100.. steps/mm, rates, accel, travel
