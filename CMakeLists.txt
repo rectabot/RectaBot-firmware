@@ -126,9 +126,11 @@ endif()
 target_compile_definitions(grblHAL PUBLIC RP2040)
 target_compile_definitions(grblHAL PUBLIC NEW_FATFS)
 # N_SPINDLE must be compile-wide: grbl.h includes config.h directly (without my_machine.h),
-# so a #define in my_machine.h alone leaves grbl core files at N_SPINDLE=1 and the 2nd
-# (Modbus VFD) spindle fails to register. Set here so ALL translation units agree.
-target_compile_definitions(grblHAL PUBLIC N_SPINDLE=2)
+# so a #define in my_machine.h alone leaves grbl core files at N_SPINDLE=1 and the extra
+# (Modbus VFD) spindles fail to register. Set here so ALL translation units agree.
+# 8 = analog PWM0 + all 7 Modbus VFD drivers (SPINDLE_ALL_VFD in my_machine.h). Only one
+# is active at a time (N_SYS_SPINDLE stays 1); select it at runtime with $395.
+target_compile_definitions(grblHAL PUBLIC N_SPINDLE=8)
 #target_compile_definitions(grblHAL PUBLIC LITTLEFS_ENABLE=1)
 
 # N_AXIS override for build variants. Default (unset) keeps grbl core at its

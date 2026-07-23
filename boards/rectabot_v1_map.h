@@ -68,8 +68,19 @@
 // Extra motor limit inputs (GP36/GP37) are claimed ONLY for an auto-squared axis,
 // whose 2nd motor needs its own home switch. Rotary A/B (4/5-axis) are not homed and
 // plain ganged Y2 shares the Y switch -> leave GP36/GP37 free (no phantom hard-limit trips).
+//
+// Which motor channel Y2 lands on depends on N_AXIS (grbl assigns the ganged motor to the
+// highest channel — see grbl/motor_pins.h Y2_MOTOR_IDX):
+//   3-axis (XYZ)   -> A/B absent   -> Y2 = motor3 (M3) -> home switch on GP36 ("A_MIN" pad)
+//   4/5-axis (…A…) -> A occupies M3 -> Y2 = motor4 (M4) -> home switch on GP37 ("B_MIN" pad)
+// grbl derives Y2_LIMIT_PIN from M3_LIMIT_PIN / M4_LIMIT_PIN accordingly, so define the one
+// that matches Y2's channel and leave the other free.
 #if Y_AUTO_SQUARE
-#define M3_LIMIT_PIN            36  // 2nd Y switch (Y2 auto-square; Y2 = motor3 when N_AXIS=3)
+ #if N_AXIS >= 4
+  #define M4_LIMIT_PIN          37  // 2nd Y switch (Y2 auto-square; Y2 = motor4 when A present)
+ #else
+  #define M3_LIMIT_PIN          36  // 2nd Y switch (Y2 auto-square; Y2 = motor3 when N_AXIS=3)
+ #endif
 #endif
 
 // =============================================================

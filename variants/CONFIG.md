@@ -47,12 +47,24 @@ M62 / M63 ; VAC    (GP0, CN40 pin2)  — generic digital aux output
 ```
 CN40 order: `+5V / VAC / FLOOD / MIST / GND`. Wire SSR(+)→+5V pin, SSR(−)→the function pin.
 
+### Spindle selection ($395)
+Every build ships the full spindle set — the 0-10V analog PWM spindle **and all seven
+Modbus VFD drivers** (Huanyang v1/v2, Delta GS20, YASKAWA/YL620A, generic MODVFD, H100,
+Nowforever). Only one is active at a time; choose it with `$395`:
+```
+$395=0          ; PWM spindle (0-10V analog) — the default; a fresh board runs this
+$395=<vfd id>   ; a Modbus VFD driver — run `$spindles` to list the ids on your build
+```
+Default is the analog PWM spindle, so nothing talks Modbus (no "VFD timeout") until you
+pick a VFD. Run `$spindles` to see the exact id for your VFD, then set `$395`.
+
 ### Modbus VFD (RS485 on CN, UART1 GP24/25)
 ```
 $374=3   ; Modbus baud: 0=2400 1=4800 2=9600 3=19200 4=38400 5=115200  (default 19200)
 ```
 8N1, VFD slave address **1**. Set the VFD's own params to match (Huanyang: PD163=1 addr,
-PD164=baud, PD165=8N1, PD001/PD002=2 for RS485 run+freq source).
+PD164=baud, PD165=8N1, PD001/PD002=2 for RS485 run+freq source). After wiring, select the
+matching driver with `$395` (see above).
 
 ### Network (Ethernet) — baked static default
 The firmware ships with a fixed default so the board comes up at a known IP after every
@@ -86,6 +98,7 @@ Example linear axis (X): `$100=320  $110=2000  $120=200  $130=300` (steps/mm, ra
 | **3axis-autosquare-y** | X Y Z + Y2 | Wire 2nd Y switch to **GP36**. Set `$nn` Y auto-square offset after a square test (`$H`). |
 | **4axis-rotary-a** | X Y Z A | A rotary: `$376=1` (mark A rotary), `$103` steps/deg, no A homing. |
 | **4axis-a-ganged-y** | X Y Z A + Y2 | A rotary (as above) **and** Y2 ganged (shares Y switch). Validated: `$I`→`[AXS:4:XYZA]`. |
+| **4axis-a-autosquare-y** | X Y Z A + Y2 | A rotary (as above) **and** Y2 auto-square. Wire 2nd Y switch to **GP37** (Y2 = M4 here, since A takes M3). Set Y auto-square offset after a square test (`$H`). |
 | **5axis** | X Y Z A B | A,B not homed by default; set `$103`/`$104` and rates. |
 
 Homing direction `$23` (bit set = home toward MAX): typical X-,Y- (toward MIN) + Z+ (toward

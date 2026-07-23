@@ -50,10 +50,16 @@
 // If none are specified the default PWM spindle is instantiated.
 // Spindle definitions can be found in grbl/spindle_control.h.
 // More here https://github.com/grblHAL/Plugins_spindle
-#define SPINDLE0_ENABLE         SPINDLE_PWM0       // default: 0-10V analog (validated on bench)
-#define SPINDLE1_ENABLE         SPINDLE_HUANYANG1  // Modbus VFD (RS485), select at runtime
-// N_SPINDLE=2 (PWM 0-10V + Modbus VFD) set in CMakeLists.txt (must be compile-wide, see note there)
-// #define SPINDLE2_ENABLE         SPINDLE_NONE
+// Fully-loaded spindle set: SPINDLE_ALL_VFD compiles in the 0-10V analog PWM spindle
+// PLUS every Modbus VFD driver (Huanyang v1/v2, Delta GS20, YASKAWA/YL620A, generic
+// MODVFD, H100, Nowforever). See grbl/spindle_control.h: SPINDLE_ALL_VFD expands to
+// SPINDLE_ALL_VFD|SPINDLE_ALL (driver_opts.h), so PWM0 is included. Pick the active one
+// at runtime with $395 (default = SPINDLE_PWM0 analog, the bench-validated default — a
+// fresh board runs the 0-10V output and never spams "VFD timeout" until a VFD is chosen).
+#define SPINDLE0_ENABLE         SPINDLE_ALL_VFD    // 0-10V analog PWM + ALL Modbus VFD drivers
+// N_SPINDLE=8 (PWM0 + 7 VFD types) set in CMakeLists.txt (must be compile-wide, see note there).
+// SPINDLE1/2/3 unused — SPINDLE_ALL_VFD already registers every VFD + the analog PWM spindle.
+//#define SPINDLE1_ENABLE         SPINDLE_NONE
 //#define SPINDLE2_ENABLE         SPINDLE_NONE
 //#define SPINDLE_OFFSET          1 // Set to 1 to add offset move when switching between laser and spindle
 // **********************
