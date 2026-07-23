@@ -35,7 +35,7 @@
 #endif
 
 #define BOARD_NAME "RectaBot v1.0"
-#define BOARD_URL "https://github.com/kingort/RectaBot"
+#define BOARD_URL "https://rectabot.org"
 
 // =============================================================
 // STEPPER OUTPUTS (through 74HC14D Schmitt inverter → DM556 Common Anode)

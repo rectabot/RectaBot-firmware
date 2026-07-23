@@ -5,6 +5,8 @@
 This is a fork of [grblHAL/RP2040](https://github.com/grblHAL/RP2040) with custom board map
 and configuration for the **RectaBot v1.0** CNC controller.
 
+🌐 Website: **[rectabot.org](https://rectabot.org)** — product, docs and firmware configurator.
+
 ---
 
 ## 🚀 Quick Start
@@ -95,7 +97,7 @@ strings build/grblHAL.elf | grep -i "RectaBot\|grblHAL.*1\."
 Expected output includes:
 ```
 RectaBot v1.0
-https://github.com/rectabot/RectaBot
+https://rectabot.org
 GrblHAL 1.1f ['$' or '$HELP' for help]
 ```
 
@@ -109,8 +111,9 @@ GrblHAL 1.1f ['$' or '$HELP' for help]
 
 ---
 
-## 🔗 Related repositories
+## 🔗 Related links
 
+- **[rectabot.org](https://rectabot.org)** — Official website: product, docs, firmware configurator
 - **[rectabot/RectaBot](https://github.com/rectabot/RectaBot)** — Hardware design, documentation, web configurator
 - **[rectabot/RectaBot-pendant](https://github.com/rectabot/RectaBot-pendant)** — SmartPendant firmware
 - **[grblHAL/RP2040](https://github.com/grblHAL/RP2040)** — Upstream grblHAL driver
