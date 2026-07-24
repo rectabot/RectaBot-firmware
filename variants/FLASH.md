@@ -179,7 +179,7 @@ You should see a list of pins:
 After a successful flash → [CONFIG.md](CONFIG.md)
 
 There you will:
-1. Set INVERT_MASK ($2=31, $3=31, $4=1) for the 74HC14D
+1. Set the invert masks: `$2=0` (STEP off — Common Anode), `$3` per machine, `$4=15` (ENABLE, 4-axis)
 2. Configure steps/mm, max rate, acceleration
 3. Test the first axis jog
 

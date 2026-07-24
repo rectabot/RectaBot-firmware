@@ -2,7 +2,8 @@
   rectabot_v1_map.h — RectaBot v1.0 5 Axis CNC Controller pin map for grblHAL
 
   Hardware: RP2350B (QFN-80) + W5500 Ethernet + W25Q128 Flash
-  Stepper level shift: 74HC14D (Schmitt INVERTER) → STEP/DIR/EN INVERT_MASK required!
+  Stepper level shift: 74HC14D (Schmitt INVERTER) → Common Anode drivers, so STEP
+                       needs NO invert ($2=0); ENABLE inverted per axis ($4=15 for 4-axis)
   Inputs: LTV-217-B-G optocouplers × 10, isolated 24V_ISO domain
   Coolant: through 74HC14D → SSR (inverted!)
 

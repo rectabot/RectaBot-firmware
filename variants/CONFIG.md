@@ -23,9 +23,11 @@ $3=0     ; DIRECTION_INVERT  — baseline; set the per-axis bit so X+/Y+/Z+/A+ m
 ```
 > Do **not** set `$2`≠0 — it holds the input opto ON at idle and causes missed steps.
 
-### ENABLE invert — `$4`
+### ENABLE invert — `$4=15` (4-axis)
+The 74HC14D inverts EN on every axis, so enable-invert is set on each used axis.
+The mask value follows the axis count — **validated on the running board (4× DM556): `$4=15`.**
 ```
-$4=1     ; STEPPER_ENABLE_INVERT — likely 1 for Common Anode; verify once ENA is wired
+$4=15    ; STEPPER_ENABLE_INVERT — 7 = 3-axis, 15 = 4-axis, 31 = 5-axis
 ```
 
 ### Limits / probe / control

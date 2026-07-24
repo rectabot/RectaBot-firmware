@@ -55,12 +55,14 @@ Everything else in this repository is **unmodified grblHAL upstream code**.
 | Modbus VFD (RS-485) | UART1 (GP24-26) | SP3485 single |
 | USB VBUS detect | GP47 | 10k/10k divider |
 
-**Critical:** 74HC14D is a Schmitt **inverter**, so:
-- `$2=31` (STEP invert mask, all 5 axes)
-- `$3=31` (DIR invert mask)
-- `$4=1` (ENABLE invert)
+**Critical — invert masks (validated on the running board, 4× DM556):** the 74HC14D
+is a Schmitt **inverter**, but the drivers are wired **Common Anode**, so the inversion
+is already accounted for on STEP. Do **not** blanket-invert:
+- `$2=0` (STEP invert **OFF** — correct for Common Anode; `$2`≠0 holds the opto ON at idle → missed steps)
+- `$3=` per machine (DIRECTION; set only the per-axis bit needed — reference board = `$3=1`)
+- `$4=15` (ENABLE invert, 4-axis; `7`=3-axis, `15`=4-axis, `31`=5-axis)
 
-See `release/CONFIG.md` for the complete `$$` configuration.
+See [`variants/CONFIG.md`](variants/CONFIG.md) for the complete `$$` configuration.
 
 ---
 
