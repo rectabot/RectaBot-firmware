@@ -25,7 +25,7 @@ Estimated: **1-1.5h** (including the first-time toolchain install).
 
 ### Step 1: Open the project
 1. VS Code → **File → Open Folder**
-2. Select: `C:\Users\Filip\Desktop\RectaBot\Firmware`
+2. Select your clone of this repo, e.g. `C:\path\to\RectaBot-firmware`
 3. The VS Code Pico extension auto-detects `CMakeLists.txt`
 
 ### Step 2: Configure build options
@@ -94,7 +94,7 @@ $env:PICO_TOOLCHAIN_PATH = "$env:USERPROFILE\.pico-sdk\toolchain\14_2_Rel1"
 
 ### Configure
 ```powershell
-cd C:\Users\Filip\Desktop\RectaBot\Firmware
+cd C:\path\to\RectaBot-firmware
 mkdir build
 cd build
 cmake -G Ninja -DPICO_BOARD=pico2 -DADD_ETHERNET=ON ..
