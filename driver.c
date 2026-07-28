@@ -1745,6 +1745,28 @@ static bool aux_claim_explicit (aux_ctrl_t *aux_ctrl)
                 ((input_signal_t *)aux_ctrl->input)->mode.debounce = hal.driver_cap.software_debounce;
                 break;
 #endif
+            // RectaBot: debounce the remaining control inputs as well.
+            //
+            // Without this a transient of a few microseconds on a control line is
+            // taken at face value. Measured on the reference machine: switching the
+            // E-stop contactor coupled a spike into the (unterminated) control
+            // wiring, grblHAL saw a critical signal and called mc_reset() straight
+            // from the ISR (system.c: `if(signals.bits & critical_signals.bits)`).
+            // By the time the main loop read the signal state it had passed, so the
+            // controller reset mid-work and reported nothing but a welcome banner —
+            // no alarm, no explanation. A phantom cycle-start was seen the same way,
+            // which can resume a paused job on its own.
+            //
+            // The debounce re-reads the pin 40 ms later and only then acts. That
+            // delay also applies to a real E-stop, which is acceptable: the E-stop's
+            // primary action is hardware removal of power, and the controller's
+            // alarm is the secondary, informational half of it. A cabinet quiet
+            // enough to never glitch loses nothing; a noisy one stops resetting.
+            case Input_EStop:
+            case Input_FeedHold:
+            case Input_CycleStart:
+                ((input_signal_t *)aux_ctrl->input)->mode.debounce = hal.driver_cap.software_debounce;
+                break;
 #if SAFETY_DOOR_ENABLE
             case Input_SafetyDoor:
                 ((input_signal_t *)aux_ctrl->input)->mode.debounce = hal.driver_cap.software_debounce;
