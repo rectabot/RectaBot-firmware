@@ -73,6 +73,12 @@ The firmware ships with a fixed default so the board comes up at a known IP afte
 flash: **192.168.5.1 / 255.255.255.0**, hostname `rectabot`, static (`$301=0`). Change via
 `$300..$304` if needed.
 
+Two things worth knowing. The default only applies when NVS is reset — a board that already
+has network settings stored keeps them. And it is genuinely baked in only **from the
+2026-07-29 builds onward**; before that the setting lived in `my_machine.h` under the WiFi
+names, the Ethernet driver never read it, and grblHAL's own default (DHCP) applied instead.
+On an older image, a wiped board comes up on an unknown address and only USB gets you back in.
+
 ---
 
 ## 🔢 Steps/mm (per axis)

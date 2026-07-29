@@ -140,6 +140,28 @@ target_compile_definitions(grblHAL PUBLIC N_SPINDLE=8)
 # Compile-wide for the same reason as N_SPINDLE: the default is written in grbl
 # core's settings.c, which sees config.h and never my_machine.h.
 target_compile_definitions(grblHAL PUBLIC DEFAULT_REPORT_ALARM_SUBSTATE=1)
+# Ethernet defaults. These are the values the board falls back to whenever NVS is
+# reset — which is not a rare event: flashing a variant with a different axis or
+# motor count relays the settings and wipes it (29 Jul 2026, twice in one day).
+# Without them grblHAL's own defaults apply, and NETWORK_IPMODE defaults to 1 =
+# DHCP: the board comes up on an address nobody knows and is simply gone off the
+# network, with no way in except USB.
+#
+# They must be set HERE, not in my_machine.h. The W5500 driver reads NETWORK_* in
+# networking/wiznet/enet.c (ethernet_settings_restore), which is compiled without
+# my_machine.h — the same trap as N_SPINDLE above. What my_machine.h does set is
+# the NETWORK_STA_* pair, and those are the WiFi names, read only by wifi.c. That
+# is why a static IP written by hand survived only in NVS, and why the comment
+# claiming the board "auto-connects at a known IP after every flash" was never
+# true for Ethernet.
+#
+# IP/GATEWAY/MASK are spelled out even though grblHAL currently defaults to the
+# same values: they are ours to guarantee, not upstream's to keep.
+target_compile_definitions(grblHAL PUBLIC NETWORK_HOSTNAME="rectabot")
+target_compile_definitions(grblHAL PUBLIC NETWORK_IPMODE=0) # 0 = static, 1 = DHCP, 2 = AutoIP
+target_compile_definitions(grblHAL PUBLIC NETWORK_IP="192.168.5.1")
+target_compile_definitions(grblHAL PUBLIC NETWORK_GATEWAY="192.168.5.1")
+target_compile_definitions(grblHAL PUBLIC NETWORK_MASK="255.255.255.0")
 #target_compile_definitions(grblHAL PUBLIC LITTLEFS_ENABLE=1)
 
 # N_AXIS override for build variants. Default (unset) keeps grbl core at its

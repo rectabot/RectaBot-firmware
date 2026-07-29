@@ -154,8 +154,11 @@
 //#define HTTP_ENABLE          1 // http daemon - requires SD card enabled.
 //#define WEBDAV_ENABLE        1 // webdav protocol - requires http daemon and SD card enabled.
 #endif
-// Fixed network defaults so the board auto-connects at a known IP after every
-// flash (flashing a different axis count resets NVS to these compile-time values).
+// WiFi station defaults. NETWORK_STA_* is read by wifi.c and by nothing else —
+// the W5500 Ethernet driver reads the unprefixed NETWORK_* names, from a file
+// that never sees this header, so setting them here would do nothing at all.
+// Those live compile-wide in CMakeLists.txt; see the note beside them. Kept for
+// the day WiFi is enabled (it is not today, and these have never taken effect).
 #define NETWORK_STA_HOSTNAME    "rectabot"
 #define NETWORK_STA_IPMODE      0 // 0 = static, 1 = DHCP, 2 = AutoIP
 #define NETWORK_STA_IP          "192.168.5.1"
