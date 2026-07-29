@@ -131,6 +131,15 @@ target_compile_definitions(grblHAL PUBLIC NEW_FATFS)
 # 8 = analog PWM0 + all 7 Modbus VFD drivers (SPINDLE_ALL_VFD in my_machine.h). Only one
 # is active at a time (N_SYS_SPINDLE stays 1); select it at runtime with $395.
 target_compile_definitions(grblHAL PUBLIC N_SPINDLE=8)
+# $10 bit 10 on by default: report the alarm CODE in the status report, not just
+# the word "Alarm". A sender that meets a machine ALREADY in alarm — started after
+# the fault, or restarted with the E-stop held down — never saw the `ALARM:n` line,
+# because that goes out once, when the fault happens. From then on the state is all
+# there is, and without this bit it does not say WHICH alarm, so the operator gets a
+# red word and no procedure. Three bytes per report while alarmed, nothing otherwise.
+# Compile-wide for the same reason as N_SPINDLE: the default is written in grbl
+# core's settings.c, which sees config.h and never my_machine.h.
+target_compile_definitions(grblHAL PUBLIC DEFAULT_REPORT_ALARM_SUBSTATE=1)
 #target_compile_definitions(grblHAL PUBLIC LITTLEFS_ENABLE=1)
 
 # N_AXIS override for build variants. Default (unset) keeps grbl core at its

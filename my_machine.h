@@ -139,6 +139,11 @@
 //#define Z_GANGED_LIM_MAX     1
 //
 
+// The default for $10 (status report options) is NOT set here: the value lands in
+// grbl core's settings.c, which only ever sees config.h — the same reason N_SPINDLE
+// and the ganging options are passed compile-wide. See DEFAULT_REPORT_ALARM_SUBSTATE
+// in CMakeLists.txt.
+
 #if WIFI_ENABLE || ETHERNET_ENABLE || WEBUI_ENABLE
 #define TELNET_ENABLE        1 // Telnet daemon - requires WiFi streaming enabled.
 #define WEBSOCKET_ENABLE     1 // Websocket daemon - requires WiFi streaming enabled.
