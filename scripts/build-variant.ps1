@@ -56,6 +56,10 @@ if ($defines) { Write-Host "   DEFINES = $defines" }
 $cmakeArgs = @('-G', 'Ninja', '-S', $root, '-B', $build, "-DCMAKE_MAKE_PROGRAM=$Ninja")
 if ($naxis)   { $cmakeArgs += "-DRECTABOT_N_AXIS=$naxis" }
 if ($defines) { $cmakeArgs += "-DRECTABOT_DEFINES=$defines" }
+# stamped into the firmware and reported by $I, so a flashed board can say which
+# build it is running (see onReportOptions in driver.c)
+$cmakeArgs += "-DRECTABOT_VARIANT=$Variant"
+$cmakeArgs += "-DRECTABOT_FW_VERSION=$version"
 
 & $CMake @cmakeArgs
 if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)" }

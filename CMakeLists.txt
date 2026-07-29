@@ -154,6 +154,16 @@ endif()
 # Extra compile-wide defines for build variants (e.g. Y_GANGED=1, Y_AUTO_SQUARE=1),
 # passed space-separated via -DRECTABOT_DEFINES="...". Must be compile-wide so grbl core
 # (config.h only) and the driver (my_machine.h) agree on N_GANGED / N_ABC_MOTORS.
+# Build identity reported in $I as [PLUGIN:RectaBot firmware v<ver> <variant> <date>].
+# Passed by scripts/build-variant.ps1 from the variant's build.conf; a manual cmake
+# build leaves them unset and the firmware says "dev custom" — which is the truth.
+if(DEFINED RECTABOT_VARIANT)
+    target_compile_definitions(grblHAL PUBLIC RECTABOT_VARIANT="${RECTABOT_VARIANT}")
+endif()
+if(DEFINED RECTABOT_FW_VERSION)
+    target_compile_definitions(grblHAL PUBLIC RECTABOT_FW_VERSION="${RECTABOT_FW_VERSION}")
+endif()
+
 if(DEFINED RECTABOT_DEFINES)
     separate_arguments(_rb_defs UNIX_COMMAND "${RECTABOT_DEFINES}")
     foreach(_d IN LISTS _rb_defs)

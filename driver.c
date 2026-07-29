@@ -3036,10 +3036,27 @@ status_code_t enter_uf2 (sys_state_t state, char *args)
     return Status_OK;
 }
 
+// Which build is actually on this board. grblHAL's own [VER:] only moves when the
+// core does, [BOARD:] is a constant, and a plugin version says nothing about our
+// kinematics variant — so until now the only way to tell one RectaBot image from
+// another was to watch how the machine behaved. $I is the one thing a board can be
+// asked from anywhere, so the answer belongs there: it reaches the operator, the
+// app's Settings page, and the problem report, without anyone having to remember
+// what they flashed. The variant and version come from the build (see CMakeLists
+// and scripts/build-variant.ps1); a hand-rolled cmake build says "custom".
+#ifndef RECTABOT_VARIANT
+#define RECTABOT_VARIANT "custom"
+#endif
+#ifndef RECTABOT_FW_VERSION
+#define RECTABOT_FW_VERSION "dev"
+#endif
+
 static void onReportOptions (bool newopt)
 {
-    if(!newopt)
+    if(!newopt) {
         report_plugin("Bootloader Entry", "0.01");
+        report_plugin("RectaBot firmware", RECTABOT_FW_VERSION " " RECTABOT_VARIANT " " __DATE__);
+    }
 }
 
 #endif // USB_SERIAL_CDC
