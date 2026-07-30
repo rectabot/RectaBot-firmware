@@ -45,6 +45,33 @@ including by deliberately breaking a working machine and recovering it over the 
   apart. This also revived `ESC`+`0x14` and the WebUI's `RESTART`, both silently dead for the
   same reason.
 
+**All seven verified on hardware**, the same evening, on the reference machine — the
+first time anything but `4axis-a-ganged-y` had ever run on a board. Each was flashed in
+turn and checked for: the build stamp naming that variant, the axis count, `Idle` with an
+empty `Pn:` on a freshly wiped NVS, and limit / E-stop / probe inputs responding. No
+motion was commanded at any point.
+
+| Variant | `[AXS:]` | ganged flag in `[OPT:]` | |
+|---|---|---|---|
+| `3axis` | `3:XYZ` | — | ✓ |
+| `3axis-ganged-y` | `3:XYZ` | `2` | ✓ |
+| `3axis-autosquare-y` | `3:XYZ` | `2` | ✓ ¹ |
+| `4axis-rotary-a` | `4:XYZA` | — | ✓ |
+| `4axis-a-ganged-y` | `4:XYZA` | `2` | ✓ |
+| `4axis-a-autosquare-y` | `4:XYZA` | `2` | ✓ ¹ |
+| `5axis` | `5:XYZAB` | — | ✓ |
+
+¹ Both auto-square images sit with `Pn:Y` permanently asserted on this machine, because
+auto-square wants a second Y limit switch and a ganged gantry has one. An unconnected limit
+input reads as triggered, so **anyone flashing an auto-square variant without that second
+switch gets a limit that never clears and a machine that cannot home.** It looks exactly
+like a broken board. Confirmed as wiring rather than image by `3axis-ganged-y`, which is
+clean on the same hardware.
+
+The two four-axis variants report an identical `[AXS:4:XYZA]` — the build stamp is the
+primary way to tell them apart, and the `2` in `[OPT:]` (`hal.stepper.get_ganged`) is a
+real secondary, now checked on hardware. That is the gap that cost a gantry on 29 Jul.
+
 **Recovering a board that answers `?` but nothing else:** send `8D 8D 8E` over USB to reach the
 bootloader, flash, then `8D 8D 8F` to clear NVS so the corrected defaults are written — in that
 order, because a compiled default is only used when there is nothing to read, and flashing
