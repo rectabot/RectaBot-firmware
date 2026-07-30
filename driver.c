@@ -3337,9 +3337,21 @@ bool driver_init (void)
 #if USB_SERIAL_CDC
 
 // Register $UF2 bootloader command
+//
+// allow_blocking, because the moment you most need to reflash is the moment the
+// board is stuck: an e-stop that will not clear, a limit it will not come off, a
+// motor fault. Without the flag the core refuses $UF2 with error:79 in exactly
+// those states, and the only way left in is the BOOTSEL button — which on an
+// installed machine means a hand inside a cabinet next to the VFD terminals and
+// the relays. That is not a trade we are willing to offer an operator.
+//
+// The core already draws this line in the same place: $REBOOT resets the MCU and
+// $RST erases every setting, and both carry the flag. $UF2 is $REBOOT into the
+// bootloader instead of into the firmware — it moves nothing, and it cannot make
+// a halted machine less halted.
 
     static const sys_command_t boot_command_list[] = {
-        {"UF2", enter_uf2, { .noargs = On }, { .str = "enter UF2 bootloader" } }
+        {"UF2", enter_uf2, { .noargs = On, .allow_blocking = On }, { .str = "enter UF2 bootloader" } }
     };
 
     static sys_commands_t boot_commands = {
