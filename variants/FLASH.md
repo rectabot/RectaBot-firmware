@@ -15,19 +15,46 @@ Estimated: **5-10 min**.
 
 ---
 
-## 🔌 Step 1: Power-On (24V)
+## 🔌 Step 1: Power
 
-**REQUIRED — perform [First_Power_On_Procedure.md](../../Docs/First_Power_On_Procedure.md) the FIRST TIME.**
+**The USB-C cable powers the board on its own. 24 V is not needed to flash.**
 
-After a successful power-on, leave the 24V supply on.
+Both work, and both are known good — flashed and verified either way on 30 Jul 2026.
+Which one to choose depends on where the board is:
+
+| Situation | Do this | Why |
+|---|---|---|
+| **Board installed in a cabinet**, and all it needs is a newer firmware | **Switch 24 V off. Flash over USB. Open nothing.** | Nothing can move, and nobody has a hand next to VFD terminals and relays. This is the recommended procedure. |
+| Board on the bench, bare or on a test rig | Whichever you like | Nothing is connected to move. Harmless. |
+
+> **Expect an alarm with 24 V off.** The limit loop is fed from 24 V, so with the
+> supply off a normally-closed chain reads as tripped and the board comes up in a
+> hard-limit alarm. That is correct behaviour, not a fault, and it does not stop the
+> flash: firmware built on 30 Jul 2026 or later accepts `$UF2` in that state. Older
+> firmware refuses it with `error:79` — see [Step 2](#-step-2-enter-the-bootloader).
+
+A brand-new board still needs [First_Power_On_Procedure.md](../../Docs/First_Power_On_Procedure.md)
+performed once, with 24 V — but that is commissioning, not flashing.
 
 ---
 
-## 🎯 Step 2: BOOTSEL mode
+## 🎯 Step 2: Enter the bootloader
 
-The RP2350 has a specific procedure to enter USB Mass Storage mode:
+### Preferred — from RectaControl
 
-### Procedure:
+Open **Settings → Firmware**, pick the variant, press **Enter bootloader ($UF2)**.
+The board reboots into USB Mass Storage by itself, the app flashes it and reconnects
+(Ethernet first, then USB). No buttons, no opening anything.
+
+If the board answers **`error:79`**, a critical event is latched — e-stop, a limit, a
+motor fault. Clear the cause, press Reset, try again. `$LEV` and `$LIM` still answer
+in that state and will say which signal it is. Firmware from 30 Jul 2026 onwards does
+not refuse `$UF2` here at all.
+
+### Fallback — BOOTSEL buttons
+
+**Only with the board out of the cabinet.** Reaching for two small buttons beside live
+VFD terminals is not a procedure to hand an operator.
 
 1. **Press and hold the BOOT button** (marked B on the PCB)
 2. **Press and release the RESET button** (marked R on the PCB)
@@ -68,8 +95,11 @@ RPI-RP2 (E:)  ← drive letter may differ
    See [variants/README.md](README.md) for the matrix.
 3. **Drag-and-drop** the file into the `RPI-RP2` drive
 
-> Or skip BOOTSEL entirely: use RectaControl's **Firmware** panel — it lists the
-> variants, sends `$UF2` to enter the bootloader, and flashes for you.
+> This is the fallback. RectaControl's **Firmware** panel does all of it for you —
+> it lists the variants, draws what each one drives, checks the image against the
+> board before writing, and reconnects afterwards. The drive window is left
+> minimised in the taskbar during a flash precisely so this route stays available
+> if the app's own one ever fails.
 
 ### What to expect:
 
