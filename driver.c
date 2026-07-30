@@ -35,6 +35,7 @@
 #include "hardware/pwm.h"
 #include "hardware/clocks.h"
 #include "hardware/spi.h"
+#include "hardware/watchdog.h"
 #include "hardware/structs/systick.h"
 #include "hardware/structs/iobank0.h"
 #include "hardware/structs/sio.h"
@@ -3036,6 +3037,149 @@ status_code_t enter_uf2 (sys_state_t state, char *args)
     return Status_OK;
 }
 
+#endif
+
+// Rescue path — two byte pairs the board acts on from inside the receive interrupt.
+//
+// $UF2 above is the normal way in, and it is enough while the board still answers.
+// It is not enough for the failure we actually hit: a board that boots, greets over
+// both links, and then goes silent on every command. $UF2 has to travel through the
+// line parser and the system command table, which is precisely the machinery that
+// was dead. Reflashing did not help either, because copying a .uf2 rewrites the
+// program area and leaves the settings sector standing — so every reflash inherited
+// the same poison, and the only thing that ever cleared it was picotool erase -a,
+// which needs the BOOTSEL button and a tool the customer does not have.
+//
+// These pairs are dispatched by protocol_enqueue_realtime_command() the moment the
+// byte lands, in interrupt context, ahead of the parser and ahead of the
+// blocking-event gate that makes a halted machine refuse $ commands.
+//
+// Guarded the way the core guards its own reboot: CMD_REBOOT (0x14) is acted upon
+// only when preceded by ESC. Same shape here with a stronger prefix — a byte in the
+// realtime range, which no G-code file contains and which the core drops from
+// ordinary text anyway. The prefix also expires, because unlike the core's ESC flag
+// (cleared by every character that passes through it) this hook is only ever handed
+// bytes nothing else claimed, so a stale prefix would otherwise sit armed forever.
+//
+// If upstream ever assigns one of these codes, the core's own switch handles it
+// first and this hook stops being called: the rescue quietly stops working. That is
+// the direction we want to fail in — never the one where a passing stream trips it.
+
+#define CMD_RECTA_PREFIX        0x8D    // arms the sequence; on its own it does nothing
+#define CMD_RECTA_BOOTSEL       0x8E    // ...then this: reboot into the UF2 bootloader
+#define CMD_RECTA_WIPE_NVS      0x8F    // ...then this: erase settings, then reboot
+
+// The prefix is required twice, which is not belt and braces. A file streamed from
+// the SD card is read as raw bytes by the firmware and every one of them passes
+// through this same interrupt — the core says as much in protocol.c: characters with
+// functions assigned are acted upon "even when the input stream is redirected to a
+// non-interactive stream such as from a SD card". Through the app the sequence is
+// unreachable (G-code is decoded as UTF-8, so any byte >= 0x80 in a file becomes
+// U+FFFD, never 0x8D), but a file put on the card by hand answers to nobody. Three
+// specific bytes in order, inside a quarter second, is the cheapest way to make that
+// path a non-issue without teaching the rescue to care what state the machine is in
+// — which it must not, since being wedged is the whole reason it exists.
+#define RECTA_PREFIX_COUNT      2
+#define RECTA_PREFIX_TIMEOUT_MS 250
+
+// Survives the reset we are about to cause, and only that: scratch registers are
+// cleared by power-on, which is fine because the reboot follows within a
+// millisecond. scratch[4..7] belong to the SDK (watchdog_reboot, bootrom entry),
+// [0..3] are ours. The magic is what makes it safe — a register holding anything
+// else, garbage or some future SDK's value, cannot be read as a wipe request.
+#define RECTA_SCRATCH_REG       3
+#define RECTA_WIPE_MAGIC        0x52424E56 // "RBNV"
+
+static bool nvs_wiped = false;
+static on_unknown_realtime_cmd_ptr on_unknown_realtime_cmd;
+
+ISR_CODE static bool ISR_FUNC(onUnknownRealtimeCmd)(char c)
+{
+    static uint32_t armed_at = 0;
+    static uint_fast8_t armed = 0; // consecutive prefix bytes seen so far
+
+    if(armed && (elapsed_ticks - armed_at) > RECTA_PREFIX_TIMEOUT_MS)
+        armed = 0;
+
+    switch((unsigned char)c) {
+
+        case CMD_RECTA_PREFIX:
+            if(armed < RECTA_PREFIX_COUNT)
+                armed++;
+            armed_at = elapsed_ticks;
+            return true;
+
+#if USB_SERIAL_CDC
+        case CMD_RECTA_BOOTSEL:
+            if(armed == RECTA_PREFIX_COUNT)
+                rom_reset_usb_boot(0, 0); // never returns
+            armed = 0;
+            break;
+#endif
+
+        case CMD_RECTA_WIPE_NVS:
+            if(armed == RECTA_PREFIX_COUNT) {
+                watchdog_hw->scratch[RECTA_SCRATCH_REG] = RECTA_WIPE_MAGIC;
+                watchdog_reboot(0, 0, 0); // never returns
+            }
+            armed = 0;
+            break;
+
+        default: // anything else this hook is handed breaks the sequence
+            armed = 0;
+            break;
+    }
+
+    return on_unknown_realtime_cmd == NULL || on_unknown_realtime_cmd(c);
+}
+
+// Deliberately not announced over the stream before rebooting. Both actions run in
+// interrupt context, where hal.stream.write takes a mutex, and the board we are
+// talking to is by definition already misbehaving. The app is the one that asked,
+// so it can close the link itself instead of waiting for a goodbye that a sick
+// board may never manage to send.
+
+static void report_nvs_wiped (void *data)
+{
+    report_message("Settings were erased by a recovery request and restored to defaults", Message_Warning);
+}
+
+// Answer a pending wipe before the core reads anything. nvs_buffer_init() and
+// settings_init() run a few lines after driver_init() returns (grbl/grbllib.c);
+// by then the poisoned image is already loaded and it is too late.
+//
+// The flag is cleared before the erase, on purpose. If the erase fails or the board
+// dies half way through it, the next boot comes up normally instead of wiping on
+// every boot from here to forever.
+
+// hal.reboot was never set on this driver, and grbl/system.c does not check it the
+// way report.c and the help text do — reboot_system() calls it outright. So $REBOOT
+// was a call through a null pointer: HardFault, board dead where it stood, Ethernet
+// gone, USB enumerated but mute. It looked exactly like a firmware hang, which is
+// the worst way for a documented command to fail. Hit on 30 Jul 2026.
+//
+// A plain watchdog reboot with no scratch magic set, so recovery_check() below sees
+// nothing and the settings are left alone. This also gives ESC+0x14 and the WebUI's
+// RESTART something to call, both of which were silently dead for the same reason.
+static void reboot_mcu (void)
+{
+    watchdog_reboot(0, 0, 0); // never returns
+}
+
+static void recovery_check (void)
+{
+    if(watchdog_hw->scratch[RECTA_SCRATCH_REG] != RECTA_WIPE_MAGIC)
+        return;
+
+    watchdog_hw->scratch[RECTA_SCRATCH_REG] = 0;
+
+#if FLASH_ENABLE
+    nvs_wiped = flash_erase_nvs();
+#endif
+}
+
+#if USB_SERIAL_CDC
+
 // Which build is actually on this board. grblHAL's own [VER:] only moves when the
 // core does, [BOARD:] is a constant, and a plugin version says nothing about our
 // kinematics variant — so until now the only way to tell one RectaBot image from
@@ -3084,6 +3228,10 @@ void board_ports_init (void)
 // NOTE: grblHAL is not yet configured (from EEPROM data), driver_setup() will be called when done
 bool driver_init (void)
 {
+    // Before anything else: a wipe asked for over the rescue path has to happen while
+    // the settings sector is still nothing but bytes on flash.
+    recovery_check();
+
     // Enable EEPROM and serial port here for grblHAL to be able to configure itself and report any errors
 
     // irq_set_exclusive_handler(-1, systick_handler);
@@ -3151,6 +3299,7 @@ bool driver_init (void)
     hal.irq_claim = irq_claim;
 #endif
     hal.get_micros = getElapsedMicros;
+    hal.reboot = reboot_mcu;
     hal.get_elapsed_ticks = getElapsedTicks;
     hal.set_bits_atomic = bitsSetAtomic;
     hal.clear_bits_atomic = bitsClearAtomic;
@@ -3194,6 +3343,17 @@ bool driver_init (void)
     if(hal.nvs.type != NVS_None)
     	nvs_buffer_alloc(); // Reallocate memory block for NVS buffer
 #endif
+
+    // Chained rather than assigned: sdcard/ymodem.c claims this same hook for the
+    // duration of a transfer. Registered whatever the link is — the wipe pair has to
+    // work over Ethernet too, which on a cabinet-mounted board is often the only link
+    // anyone has. Entering the bootloader stays USB-only for the obvious reason that
+    // the bootloader has no network stack.
+    on_unknown_realtime_cmd = grbl.on_unknown_realtime_cmd;
+    grbl.on_unknown_realtime_cmd = onUnknownRealtimeCmd;
+
+    if(nvs_wiped)
+        task_run_on_startup(report_nvs_wiped, NULL);
 
 #if DRIVER_SPINDLE_ENABLE
 

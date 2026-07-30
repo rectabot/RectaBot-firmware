@@ -26,5 +26,6 @@
 
 bool memcpy_from_flash (uint8_t *dest);
 bool memcpy_to_flash (uint8_t *source);
+bool flash_erase_nvs (void);
 
 #endif

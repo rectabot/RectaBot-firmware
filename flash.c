@@ -59,3 +59,23 @@ bool memcpy_to_flash (uint8_t *source)
  
     return !memcmp(source, flash_target, hal.nvs.size);
 }
+
+// Drop the settings sector to 0xFF without reading it first.
+//
+// memcpy_to_flash() cannot do this job: it writes back a buffer the core built
+// from settings it managed to parse. When the stored image is itself what broke
+// the board there is nothing to parse and nothing to write back — which is why
+// reflashing never fixed it. Copying a .uf2 rewrites the program area and leaves
+// this sector standing, so every reflash inherited the same poison.
+//
+// An erased sector fails read_global_settings()'s checksum, and that is a path
+// the core already handles on its own: it restores defaults and reports
+// Status_SettingReadFail. So this needs no cooperation from anything above it.
+bool flash_erase_nvs (void)
+{
+    __disable_irq();
+    flash_range_erase(FLASH_TARGET_OFFSET, FLASH_SECTOR_SIZE); // 4K
+    __enable_irq();
+
+    return *flash_target == 0xFF;
+}
