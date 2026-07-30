@@ -31,6 +31,11 @@ build-*/
 # Transient backups from scripts/build-variant.ps1
 *.bak
 
+# Known-good images kept aside before a risky flash, so there is always a way
+# back to a build that ran. They are local safety copies of things already in
+# this history — a megabyte each, and permanent once committed.
+_rollback/
+
 #
 # =========================
 # Operating System Files
