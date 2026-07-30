@@ -243,14 +243,37 @@
 #define DEFAULT_STEP_PULSE_DELAY       0
 #define DEFAULT_STEP_PULSE_MICROSECONDS 4
 
-// Board-determined (from the 74HC14D level-shifter + LTV-217 opto inputs) —
-// set once after flashing:
+// $6 and $14 defaults are NOT set here — see CMakeLists.txt. This file is included
+// from driver.h, which grbl/settings.c never includes; the defaults table is built
+// there, from config.h alone, so a #define in this header would be compiled into
+// the driver and silently ignored by the code that actually uses it.
+
+// Board-determined (from the 74HC14D level-shifter + LTV-217 opto inputs). These
+// describe the PCB, not the machine, so they are compiled in as defaults rather
+// than left for someone to type after flashing:
 //   $2=0    STEP invert OFF   — Common Anode already accounts for the 74HC14D
 //                               inversion; $2!=0 holds the opto on at idle (missed steps)
 //   $4=15   ENABLE invert     — the 74HC14D inverts EN, so invert on every axis:
 //                               7 = 3-axis, 15 = 4-axis, 31 = 5-axis
 //   $5=0    LIMIT invert OFF  — the opto inputs already read active-low
 //   $6=1    PROBE invert ON
+//   $14=14  CONTROL invert    — feed hold + cycle start + safety door
+//
+// $2, $4 and $5 already match the core's own defaults ($4 via AXES_BITMASK), which
+// is luck rather than design. $6 and $14 did not, and $14 is the one that bites:
+// with it at 0 the safety door input reads ajar the moment the board comes up on
+// defaults, grblHAL enters STATE_SAFETY_DOOR, and the core suspends the line
+// parser. The board then answers '?' and every realtime byte while ignoring $I,
+// $$, $X and even a bare newline — alive, greeting, and deaf to every command.
+//
+// That is the exact failure of 29 Jul 2026, and it was never a poisoned settings
+// image: flashing a variant wiped NVS, the board came up on defaults, and defaults
+// do not describe this PCB. Reflashing could not fix it because reflashing does not
+// restore settings; what fixed it was the settings coming back. Reproduced
+// deliberately on 30 Jul by erasing NVS on purpose — the board came up in
+// Door:1 / Pn:HSDP, where H, S and D are precisely the three bits of $14=14 and P
+// is $6. Same reasoning as the network defaults: a board booting on defaults has to
+// land somewhere a person can talk to it from.
 //
 // Machine-specific (depend on wiring/mechanics — the user sets these, NOT fixed):
 //   $3      DIRECTION invert  — jog each axis; flip that axis's bit if it runs backwards

@@ -157,6 +157,35 @@ target_compile_definitions(grblHAL PUBLIC DEFAULT_REPORT_ALARM_SUBSTATE=1)
 #
 # IP/GATEWAY/MASK are spelled out even though grblHAL currently defaults to the
 # same values: they are ours to guarantee, not upstream's to keep.
+# Input inversion defaults, for the same reason and by the same rule as the network
+# defaults below: they must describe THIS PCB, because they are what a board runs on
+# the moment NVS is gone — after a variant flash, after a factory reset, out of the box.
+#
+# $14 = feed hold + cycle start + safety door inverted. Nothing is wired to those three
+# on a normal machine, and unwired is exactly the case that matters: behind the LTV-217
+# optos an open input reads ASSERTED. With grblHAL's own default of 0 the board comes up
+# believing the safety door is ajar, enters STATE_SAFETY_DOOR, and the core suspends the
+# line parser. It then answers '?' and every realtime byte while ignoring $I, $$, $X and
+# even a bare newline — greeting on connect, then deaf. A sender reading no [AXS:] falls
+# back to three axes, so the machine also appears to lose an axis.
+#
+# That is the 29 Jul 2026 failure, misread at the time as a corrupted settings image.
+# Reflashing could never fix it, because reflashing does not touch NVS; what fixed it was
+# the settings coming back. Reproduced deliberately on 30 Jul by erasing NVS on purpose:
+# the board came up Door:1 / Pn:HSDP, where H, S and D are precisely the three bits below
+# and P is $6.
+#
+# Set HERE and not in boards/rectabot_v1_map.h. That header is pulled in from driver.h,
+# and grbl/settings.c — which builds the defaults table — includes hal.h and config.h and
+# nothing else. A #define in the board map compiles into the driver and is invisible to
+# the file that uses it: the same trap as N_SPINDLE and NETWORK_* above, and it fails
+# silently, with a board that boots and looks almost right.
+#
+# $4 (=AXES_BITMASK), $5 and $2 already match the core's defaults, so they need nothing
+# here. That is luck, not design — if upstream changes them, this is where the fix goes.
+target_compile_definitions(grblHAL PUBLIC DEFAULT_CONTROL_SIGNALS_INVERT_MASK=14) # feed hold|cycle start|safety door
+target_compile_definitions(grblHAL PUBLIC DEFAULT_PROBE_SIGNAL_INVERT=1)          # $6
+
 target_compile_definitions(grblHAL PUBLIC NETWORK_HOSTNAME="rectabot")
 target_compile_definitions(grblHAL PUBLIC NETWORK_IPMODE=0) # 0 = static, 1 = DHCP, 2 = AutoIP
 target_compile_definitions(grblHAL PUBLIC NETWORK_IP="192.168.5.1")
