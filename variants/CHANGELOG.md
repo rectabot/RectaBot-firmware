@@ -5,6 +5,53 @@ file is `build.conf` (compile-wide `N_AXIS` + `DEFINES`). Flash the highest vers
 the variant that matches your machine. A new version must be an improvement — if it
 regresses, delete it and step back to the previous one.
 
+## 2026-07-30 — the 29 Jul "dead board" explained, and a way back into one
+
+All seven rebuilt. No version bump. Everything below was proven on hardware the same day,
+including by deliberately breaking a working machine and recovering it over the wire.
+
+- **The 29 Jul failure was never a corrupted settings image.** A board that booted, greeted
+  over both links, and then ignored `$I`, `$$`, `$X` and even a bare newline was running on
+  **factory defaults that do not describe this PCB**. `$14` (control signal inversion)
+  defaulted to 0, so the safety door input — which nothing is wired to, on any normal machine
+  — read as ajar behind the LTV-217 optos. grblHAL entered `STATE_SAFETY_DOOR` and the core
+  suspends the line parser in that state. Realtime bytes still worked, which is why `?`
+  answered while every command was met with silence. A sender that never receives `[AXS:]`
+  falls back to three axes, so the machine appeared to lose one too.
+  Reproduced on demand by erasing NVS on purpose: the board came up `Door:1` / `Pn:HSDP`,
+  where H, S and D are exactly the three bits of `$14=14` and P is `$6`.
+  Reflashing could never have fixed it — flashing does not touch NVS. What fixed it in July
+  was the settings coming back, not `picotool erase -a`.
+- **`$14=14` and `$6=1` are now compiled in** (`CMakeLists.txt`, not the board map — see the
+  note there). A board coming up on defaults now lands in `Idle` with an empty `Pn:`, with
+  nothing wired to its control inputs. `$2`, `$4` and `$5` already matched upstream's
+  defaults; that was luck, and the comment now says where the fix goes if it runs out.
+- **Two realtime byte pairs reach a board the parser cannot** — `8D 8D 8E` enters the UF2
+  bootloader, `8D 8D 8F` erases settings and reboots. Both are dispatched from the receive
+  interrupt, ahead of the parser and ahead of the blocking-event gate that makes a halted
+  machine refuse `$` commands. `$UF2` remains the normal way in; it is not enough when the
+  board is wedged, which is precisely when it is needed. The prefix is required twice and
+  expires after 250 ms: a file streamed from the SD card is read as raw bytes and passes
+  through this same interrupt, and a file put on the card by hand answers to nobody.
+  Verified on hardware that a single prefix, a timed-out prefix, an interrupted sequence and
+  a G-code line with the raw bytes embedded all do nothing.
+- **`$REBOOT` no longer hard-faults the board.** `hal.reboot` was never set on this driver and
+  `grbl/system.c` calls it without checking, so the documented command was a jump through a
+  null pointer: MCU dead where it stood, Ethernet gone, USB enumerated and mute. It looked
+  exactly like a firmware hang, and the 19-second hang before the socket dropped was the dead
+  MCU never tearing it down — not, as first assumed, a sender bug. Now a plain watchdog
+  reset: the connection drops in half a second and the board comes back. `$I` advertises
+  `REBOOT` in `[NEWOPT:]` when this is present, which is the quickest way to tell the images
+  apart. This also revived `ESC`+`0x14` and the WebUI's `RESTART`, both silently dead for the
+  same reason.
+
+**Recovering a board that answers `?` but nothing else:** send `8D 8D 8E` over USB to reach the
+bootloader, flash, then `8D 8D 8F` to clear NVS so the corrected defaults are written — in that
+order, because a compiled default is only used when there is nothing to read, and flashing
+leaves the old settings standing. Then restore `$$` from a backup: defaults are usable, but
+they are not your machine, and homing on factory steps/mm and homing direction is how a gantry
+meets its own frame.
+
 ## 2026-07-29 — build identity, alarm codes, and a network default that was never applied
 
 All seven rebuilt. No version bump: the filenames and the machine configurations are
