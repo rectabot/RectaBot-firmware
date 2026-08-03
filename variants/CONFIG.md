@@ -7,6 +7,19 @@ values are called out explicitly.
 > Tip: after tuning, back up with `$$` and keep the output; re-send to a new board by
 > pasting the lines back (wait for `ok` after each).
 
+> ⚠️ **Before rebuilding with a new option: back the settings up first.**
+>
+> Settings are read back as a straight copy of the whole structure, checked against a
+> stored length and checksum (`grbl/settings.c:2712`). A build option that adds a field to
+> that structure changes its size, the check fails, and the board comes up on **factory
+> defaults** — including the network settings, so a board you reach over Ethernet goes
+> quiet at its old address. `SETTINGS_VERSION` (`grbl/settings.h:33`) does not move on its
+> own to warn you; it is a constant somebody has to remember to raise.
+>
+> Nothing on this page does that, and neither does the tool setter below — their flags fit
+> in words that already exist. But it is why options are worth batching: the cost is not
+> the build, it is one wipe per flash. Keep a `$$` export and an `.uf2` you can go back to.
+
 ---
 
 ## ✅ CRITICAL / validated values (RectaBot v1.0 hardware)
@@ -112,6 +125,29 @@ Example linear axis (X): `$100=320  $110=2000  $120=200  $130=300` (steps/mm, ra
 Homing direction `$23` (bit set = home toward MAX): typical X-,Y- (toward MIN) + Z+ (toward
 MAX). Verify each axis with a careful first `$H` (hand on E-stop). Enable in order: motor
 direction (jog) → `$23` → `$22=1` homing → `$21=1` hard limits once `Pn` is clean.
+
+### Spare input on the rotary variants — `GP36` for a tool setter
+
+A rotary A is not homed, so on every 4- and 5-axis variant the `A_MIN` pad (`GP36`) carries
+nothing. It is the only 24 V isolated input left on a full board — all five `AUXINPUT` pins
+are taken by E-stop, probe, cycle start, feed hold and door — and a fixed **tool setter** is
+the thing worth putting on it: tool-length offsets need a pad that stays still, which the
+spindle-borne probe cannot be.
+
+**Not in any published image** — no released build enables a tool setter, so this is one you
+make yourself. The pad and its optocoupler are on every board either way.
+
+Declare `GP36` as an aux input in the board map and define
+`TOOLSETTER_PIN 36` + `TOOLSETTER_ENABLE 1` — guarded on `Y_AUTO_SQUARE && N_AXIS < 4`, which
+is the one case that already claims the pad (a 3-axis auto-squared Y2 homes on `GP36`; with A
+present Y2 moves to `GP37`). grblHAL then registers it as a probe of its own, separate from
+`PROBE`.
+
+Settings survive the flash: the tool setter's invert / pull-up / auto-select flags are bits in
+a word that exists either way, so `settings_t` does not grow and the checksum holds. That is
+not true of every option — see the warning at the top of this file.
+
+Wiring and which builds leave the pad free: `Docs/Reference/Pinout.md`.
 
 ---
 
