@@ -11,27 +11,38 @@ and configuration for the **RectaBot v1.0** CNC controller.
 
 ## 🚀 Quick Start
 
-### Option A: Use pre-built firmware (recommended)
+### Option A: Use a pre-built image (recommended)
 
-Download from [`release/`](release/) folder:
-- **`grblHAL_RectaBot_v1.0.uf2`** — ready to flash (820 KB)
-- **`sample_config.txt`** — copy-paste configuration for serial monitor
-- **`CHECKSUMS.txt`** — SHA256 verification
+[`variants/`](variants/) holds one ready-to-flash `.uf2` per machine layout — the axis
+count and how the gantry is driven are compile-time, so pick the one that matches your
+machine rather than configuring it afterwards:
 
-Flash procedure: see [`release/FLASH.md`](release/FLASH.md)
+| Variant | Machine |
+|---|---|
+| [`3axis`](variants/3axis/) | X Y Z |
+| [`3axis-ganged-y`](variants/3axis-ganged-y/) | two Y motors sharing one home switch |
+| [`3axis-autosquare-y`](variants/3axis-autosquare-y/) | two Y motors, one switch each, gantry squared on homing |
+| [`4axis-rotary-a`](variants/4axis-rotary-a/) | X Y Z + rotary A |
+| [`4axis-a-ganged-y`](variants/4axis-a-ganged-y/) | rotary A + ganged Y |
+| [`4axis-a-autosquare-y`](variants/4axis-a-autosquare-y/) | rotary A + auto-squared Y |
+| [`5axis`](variants/5axis/) | X Y Z A B |
+
+Each folder carries its `.uf2` and the `build.conf` it was built from. Flash procedure:
+[`variants/FLASH.md`](variants/FLASH.md). Settings to start from:
+[`variants/CONFIG.md`](variants/CONFIG.md).
 
 ### Option B: Build from source
 
-See [`release/BUILD.md`](release/BUILD.md) — VS Code + Pico SDK 2.2.0 setup.
+See [`variants/BUILD.md`](variants/BUILD.md) — VS Code + Pico SDK 2.2.0 setup.
 
 ---
 
 ## 📂 RectaBot-specific files
 
-- **`boards/my_machine_map.h`** — RectaBot v1.0 pin mapping (5-axis, Ethernet, SD)
+- **`boards/rectabot_v1_map.h`** — RectaBot v1.0 pin mapping (5-axis, Ethernet, SD), selected by `BOARD_RECTABOT`
 - **`my_machine.h`** — feature flags (ETHERNET, SDCARD, WIZCHIP enabled)
 - **`CMakeLists.txt`** — build configuration (ADD_ETHERNET=ON)
-- **`release/`** — pre-built firmware + comprehensive setup guides
+- **`variants/`** — one pre-built image per machine layout, plus the build, flash and settings guides
 
 Everything else in this repository is **unmodified grblHAL upstream code**.
 
@@ -81,7 +92,7 @@ git merge upstream/master
 # Resolve any conflicts in:
 #   - my_machine.h
 #   - CMakeLists.txt
-#   - boards/my_machine_map.h
+#   - boards/rectabot_v1_map.h
 git push origin master
 ```
 
@@ -117,7 +128,6 @@ GrblHAL 1.1f ['$' or '$HELP' for help]
 
 - **[rectabot.org](https://rectabot.org)** — Official website: product, docs, firmware configurator
 - **[rectabot/RectaBot](https://github.com/rectabot/RectaBot)** — Hardware design, documentation, web configurator
-- **[rectabot/RectaBot-pendant](https://github.com/rectabot/RectaBot-pendant)** — SmartPendant firmware
 - **[grblHAL/RP2040](https://github.com/grblHAL/RP2040)** — Upstream grblHAL driver
 
 ---
