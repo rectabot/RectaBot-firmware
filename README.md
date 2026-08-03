@@ -119,8 +119,17 @@ GrblHAL 1.1f ['$' or '$HELP' for help]
 ## 📜 License
 
 - **grblHAL core, drivers, and submodules** retain their original licenses (GPL-3.0).
-- **RectaBot-specific board map and configuration** (this fork) are licensed under MIT.
-- See `COPYING` for grblHAL license terms.
+- **RectaBot-specific board map and configuration** (this fork) are **GPL-3.0** as well.
+  They are compiled into grblHAL and derive from it, so they carry its licence — the same
+  copyleft that keeps this fork open keeps anything built on it open too.
+- See `COPYING` for the full licence text.
+
+**The name is not part of the licence.** "RectaBot", the Recta product-family names and
+the logo are the project's brand, reserved — build this firmware, fork it, ship it on your
+own board, but under your own name. See
+[the brand notice](https://github.com/rectabot/RectaBot/blob/main/Docs/Brand_Assets/README.md)
+in the hardware repository. Same arrangement Arduino and Raspberry Pi use: open technology,
+reserved mark, so a buyer can tell whose board they are holding.
 
 ---
 

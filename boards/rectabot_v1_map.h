@@ -1,6 +1,24 @@
 /*
   rectabot_v1_map.h — RectaBot v1.0 5 Axis CNC Controller pin map for grblHAL
 
+  Copyright (c) 2026 Filip Perić
+
+  grblHAL is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  grblHAL is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with grblHAL. If not, see <http://www.gnu.org/licenses/>.
+
+  "RectaBot" and the Recta product-family names are trademarks of the project and
+  are NOT covered by this licence — see the brand notice in the hardware repository.
+
   Hardware: RP2350B (QFN-80) + W5500 Ethernet + W25Q128 Flash
   Stepper level shift: 74HC14D (Schmitt INVERTER) → Common Anode drivers, so STEP
                        needs NO invert ($2=0); ENABLE inverted per axis ($4=15 for 4-axis)
