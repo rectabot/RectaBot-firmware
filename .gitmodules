@@ -21,8 +21,7 @@
 	url = https://github.com/terjeio/Trinamic-library
 [submodule "spindle"]
 	path = spindle
-	url = https://github.com/rectabot/Plugins_spindle
-	branch = rectabot
+	url = https://github.com/grblHAL/Plugins_spindle
 [submodule "networking"]
 	path = networking
 	url = https://github.com/grblHAL/Plugin_networking
