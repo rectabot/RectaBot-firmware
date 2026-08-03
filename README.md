@@ -137,6 +137,7 @@ reserved mark, so a buyer can tell whose board they are holding.
 
 - **[rectabot.org](https://rectabot.org)** — Official website: product, docs, firmware configurator
 - **[rectabot/RectaBot](https://github.com/rectabot/RectaBot)** — Hardware design, documentation, web configurator
+- **[rectabot/RectaControl](https://github.com/rectabot/RectaControl)** — Desktop sender; flashes these `.uf2` images from inside the app and tunes the machine afterwards
 - **[grblHAL/RP2040](https://github.com/grblHAL/RP2040)** — Upstream grblHAL driver
 
 ---
