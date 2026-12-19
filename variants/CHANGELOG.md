@@ -5,6 +5,26 @@ file is `build.conf` (compile-wide `N_AXIS` + `DEFINES`). Flash the highest vers
 the variant that matches your machine. A new version must be an improvement — if it
 regresses, delete it and step back to the previous one.
 
+## 2026-12-19 — what a bare board shows, as opposed to a wired machine
+
+No rebuild; the images are the ones from 30 Jul. A `3axis` image went onto a new board
+with 24 V, USB and Ethernet and nothing else connected, and two statements made here and
+in the docs turned out to describe the reference machine rather than the board.
+
+- **A bare board comes up in `Alarm:10` with `Pn:XYZE`, not in `Idle` with an empty `Pn:`.**
+  The 30 Jul check below was made on the reference machine, where normally-closed limit
+  switches and an E-stop close those circuits. `$14=14` inverts feed hold, cycle start and
+  door — those three do stay quiet unwired — but leaves E-stop as it is, so an open CN26
+  reads as pressed; bridging `GND`–`SIG` there clears it and the board jogs. That is the right polarity for a normally-closed button and the default
+  stays; a board with no E-stop yet needs `$14=78`. `CONFIG.md` said `$14=6`, which would
+  bring back the unwired-door lockout of 29 Jul; it now gives the factory value and the
+  E-stop bit.
+- **The YL620-A spindle takes its range from `$31`…`$30`.** The driver locks no range of its
+  own, so the factory `$30=1000` caps every `S` word at 1000 RPM. With `$30=24000`,
+  `$31=6000` and a restart, `$SPINDLESH` reads `6000.0,24000.0`; against a stand-in drive on
+  CN32, `M3 S12000` goes out as 200.0 Hz and reads back as 12000. Written up in the main
+  repo's `VFD_Modbus_Setup.md` §4a.
+
 ## 2026-07-30 — the 29 Jul "dead board" explained, and a way back into one
 
 All seven rebuilt. No version bump. Everything below was proven on hardware the same day,

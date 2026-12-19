@@ -48,8 +48,11 @@ $4=15    ; STEPPER_ENABLE_INVERT — 7 = 3-axis, 15 = 4-axis, 31 = 5-axis
 $5=...   ; LIMIT invert — depends on switch type. NO (normally-open) switches -> invert
          ;   the used axis bits (e.g. $5=7 for X|Y|Z). NC -> usually 0. Verify with ?.
 $6=1     ; PROBE invert — verify on the machine
-$14=6    ; CONTROL invert — feed_hold + cycle_start (bits 1,2). Add the DOOR bit (8)
-         ;   -> $14=14 if you wire a door switch (GP42). Neutral default does not trip.
+$14=14   ; CONTROL invert — factory value: feed_hold(2) + cycle_start(4) + safety_door(8)
+         ;   inverted, so those three stay quiet with nothing wired to them.
+         ;   E-stop (64) is NOT inverted: an open circuit on CN26 reads as pressed,
+         ;   which is right for a normally-closed button. With no E-stop wired the board
+         ;   comes up in Alarm:10 (Pn: shows E) -> $14=78 until one is wired, then 14.
 ```
 Control-signal bits ($14): reset(1) feed_hold(2) cycle_start(4) **safety_door(8)** e_stop(64).
 
